@@ -1,0 +1,258 @@
+/* ===== Estructura general ===== */
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  height: 100%;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem 1rem;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+
+.sidebar-title {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--text);
+}
+
+.sidebar-title:hover {
+  text-decoration: none;
+}
+
+.sidebar-group h2 {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.sidebar-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar-link {
+  display: block;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  color: var(--text);
+}
+
+.sidebar-link:hover {
+  background: var(--bg);
+  text-decoration: none;
+}
+
+.sidebar-link.active {
+  background: var(--bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+}
+
+.app-main {
+  padding: 1.5rem 2rem;
+  overflow-y: auto;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+/* ===== Home ===== */
+.home-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.home-card {
+  display: block;
+  height: 100%;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+}
+
+.home-card:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.home-card h3 {
+  margin: 0 0 0.25rem;
+}
+
+/* ===== Página de algoritmo ===== */
+.algo-header h1 {
+  margin: 0 0 0.25rem;
+}
+
+.algo-header p {
+  margin: 0.25rem 0;
+}
+
+.algo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1rem;
+  margin-top: 1rem;
+  align-items: start;
+}
+
+.algo-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.panel {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.graph-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ===== Leyenda ===== */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ===== Controles ===== */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.controls-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.controls input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.controls select {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+}
+
+/* ===== Código ===== */
+.code-panel {
+  margin: 0;
+  padding: 0.5rem 0;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.code-line {
+  display: block;
+  padding: 0 1rem 0 0;
+  border-left: 3px solid transparent;
+  white-space: pre;
+}
+
+.code-line.active {
+  background: color-mix(in srgb, var(--state-current) 18%, transparent);
+  border-left-color: var(--state-current);
+}
+
+.code-num {
+  display: inline-block;
+  width: 2.5rem;
+  padding-right: 0.75rem;
+  text-align: right;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+/* ===== Información del paso ===== */
+.step-info p {
+  margin: 0 0 0.75rem;
+}
+
+.structure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.structure-name {
+  font-weight: 600;
+  margin-right: 0.25rem;
+}
+
+.chip {
+  min-width: 2rem;
+  padding: 0.15rem 0.5rem;
+  text-align: center;
+  background: var(--bg);
+  border: 1px solid var(--state-frontier);
+  border-radius: 6px;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+
+/* ===== Pantallas pequeñas ===== */
+@media (max-width: 900px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .algo-grid {
+    grid-template-columns: 1fr;
+  }
+}
