@@ -1,0 +1,59 @@
+import type { EdgeState, NodeState } from '../../engine/types';
+
+export interface NodeVisual {
+  fill: string;
+  stroke: string;
+  strokeWidth: number;
+  dash?: string;
+  /** Anillo exterior (refuerza el estado sin depender solo del color). */
+  ring?: string;
+  text: string;
+}
+
+export interface EdgeVisual {
+  stroke: string;
+  strokeWidth: number;
+  dash?: string;
+}
+
+export const nodeVisuals: Record<NodeState, NodeVisual> = {
+  default: {
+    fill: 'var(--node-default)',
+    stroke: 'var(--text-muted)',
+    strokeWidth: 2,
+    text: 'var(--text)',
+  },
+  frontier: {
+    fill: 'var(--surface)',
+    stroke: 'var(--state-frontier)',
+    strokeWidth: 3,
+    dash: '5 3',
+    text: 'var(--text)',
+  },
+  current: {
+    fill: 'var(--state-current)',
+    stroke: 'var(--state-current)',
+    strokeWidth: 2,
+    ring: 'var(--state-current)',
+    text: 'var(--on-state)',
+  },
+  visited: {
+    fill: 'var(--state-visited)',
+    stroke: 'var(--state-visited)',
+    strokeWidth: 2,
+    text: 'var(--on-state)',
+  },
+  discarded: {
+    fill: 'var(--state-discarded)',
+    stroke: 'var(--state-discarded)',
+    strokeWidth: 2,
+    text: 'var(--on-state)',
+  },
+};
+
+export const edgeVisuals: Record<EdgeState, EdgeVisual> = {
+  default: { stroke: 'var(--text-muted)', strokeWidth: 2 },
+  active: { stroke: 'var(--state-current)', strokeWidth: 4 },
+  tree: { stroke: 'var(--state-tree)', strokeWidth: 4 },
+  discarded: { stroke: 'var(--state-discarded)', strokeWidth: 2, dash: '6 4' },
+};

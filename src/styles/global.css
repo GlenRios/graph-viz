@@ -1,0 +1,89 @@
+/* ===== Tema oscuro (por defecto) ===== */
+:root,
+[data-theme='dark'] {
+  --bg: #0f1220;
+  --surface: #181c2f;
+  --border: #2a3050;
+  --text: #e6e9f5;
+  --text-muted: #8a92b2;
+  --accent: #7c8cff;
+
+  --node-default: #2a3050;
+  --state-current: #ffb84d;
+  --state-visited: #4ade9a;
+  --state-frontier: #5ec8ff;
+  --state-tree: #7c8cff;
+  --state-discarded: #f2677a;
+  --on-state: #0f1220; /* texto sobre nodos rellenos */
+}
+
+/* ===== Tema claro ===== */
+[data-theme='light'] {
+  --bg: #f7f8fc;
+  --surface: #ffffff;
+  --border: #dde1ee;
+  --text: #1b2033;
+  --text-muted: #6b7390;
+  --accent: #3b5bdb;
+
+  --node-default: #c9cee0;
+  --state-current: #f08c00;
+  --state-visited: #2f9e6b;
+  --state-frontier: #1c8fd1;
+  --state-tree: #3b5bdb;
+  --state-discarded: #d6455d;
+  --on-state: #ffffff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+code,
+pre {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
