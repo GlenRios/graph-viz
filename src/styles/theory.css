@@ -1,0 +1,77 @@
+.theory-panel {
+  margin-top: 1rem;
+}
+
+.theory-title {
+  margin: 0 0 1rem;
+}
+
+.theory-section {
+  margin-bottom: 1.5rem;
+}
+
+.theory-section h3 {
+  margin: 0 0 0.75rem;
+}
+
+.theory-item {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg);
+  border-left: 4px solid var(--border);
+  border-radius: 0 8px 8px 0;
+}
+
+.theory-item p {
+  margin: 0 0 0.5rem;
+}
+
+.theory-item p:last-child {
+  margin-bottom: 0;
+}
+
+.theory-label {
+  font-weight: 700;
+}
+
+.theory-text {
+  padding-left: 0;
+  background: transparent;
+  border-left-color: transparent;
+}
+
+.theory-definition {
+  border-left-color: var(--state-frontier);
+}
+
+.theory-lemma,
+.theory-theorem,
+.theory-corollary {
+  border-left-color: var(--accent);
+}
+
+.theory-remark {
+  border-left-color: var(--text-muted);
+}
+
+.theory-proof {
+  border-left-color: var(--state-visited);
+}
+
+.theory-proof summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.theory-proof .theory-body {
+  margin-top: 0.75rem;
+}
+
+.qed {
+  text-align: right;
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
