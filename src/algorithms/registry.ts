@@ -3,6 +3,7 @@ import {
   bellmanFordGraph,
   dijkstraGraph,
   floydWarshallGraph,
+  mstGraph,
   sampleGraph,
 } from '../data/sampleGraphs';
 import { bellmanFordTheory } from '../theory/bellmanFord';
@@ -10,18 +11,23 @@ import { bfsTheory } from '../theory/bfs';
 import { dfsTheory } from '../theory/dfs';
 import { dijkstraTheory } from '../theory/dijkstra';
 import { floydWarshallTheory } from '../theory/floydWarshall';
+import { kruskalTheory } from '../theory/kruskal';
+import { primTheory } from '../theory/prim';
 import type { Theory } from '../theory/types';
 import { bfs, bfsCode } from './graphs/bfs';
 import { dfs, dfsCode } from './graphs/dfs';
+import { kruskal, kruskalCode } from './mst/kruskal';
+import { prim, primCode } from './mst/prim';
 import { bellmanFord, bellmanFordCode } from './paths/bellmanFord';
 import { dijkstra, dijkstraCode } from './paths/dijkstra';
 import { floydWarshall, floydWarshallCode } from './paths/floydWarshall';
 
-export type Category = 'graphs' | 'paths' | 'trees';
+export type Category = 'graphs' | 'paths' | 'mst' | 'trees';
 
 export const categoryLabels: Record<Category, string> = {
   graphs: 'Grafos',
   paths: 'Caminos mínimos',
+  mst: 'Árbol de expansión mínima',
   trees: 'Árboles',
 };
 
@@ -137,6 +143,57 @@ export const algorithms: AlgorithmDef[] = [
         current: 'Intermedio k',
       },
       edges: {},
+    },
+  },
+  {
+    slug: 'kruskal',
+    category: 'mst',
+    name: 'Kruskal',
+    description:
+      'Árbol de expansión mínima: examina las aristas de menor a mayor peso y acepta las que no cierran un ciclo, usando una estructura unión-búsqueda (DSU) para saber si dos vértices ya están conectados.',
+    complexity: 'O(E log V)',
+    code: kruskalCode,
+    run: kruskal,
+    graph: mstGraph,
+    start: 0,
+    theory: kruskalTheory,
+    legend: {
+      nodes: {
+        default: 'Sin aristas del árbol todavía',
+        frontier: 'Extremos de la arista que se examina',
+        visited: 'Con alguna arista del árbol',
+      },
+      edges: {
+        active: 'Arista que se examina',
+        tree: 'Arista del árbol de expansión mínima',
+        discarded: 'Descartada (cerraría un ciclo)',
+      },
+    },
+  },
+  {
+    slug: 'prim',
+    category: 'mst',
+    name: 'Prim',
+    description:
+      'Árbol de expansión mínima: hace crecer un solo árbol desde el origen, añadiendo siempre el vértice que se conecta con el árbol por la arista más barata, con ayuda de una cola de prioridad.',
+    complexity: 'O(E log V)',
+    code: primCode,
+    run: prim,
+    graph: mstGraph,
+    start: 0,
+    theory: primTheory,
+    legend: {
+      nodes: {
+        default: 'Sin alcanzar (clave ∞)',
+        frontier: 'En la cola (clave provisional)',
+        current: 'Vértice que se añade',
+        visited: 'En el árbol',
+      },
+      edges: {
+        active: 'Arista candidata o que se examina',
+        tree: 'Arista del árbol de expansión mínima',
+        discarded: 'Descartada (cerraría un ciclo)',
+      },
     },
   },
 ];
