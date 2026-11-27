@@ -97,3 +97,34 @@ export const floydWarshallGraph: Graph = {
     { from: 4, to: 3, weight: 6 },
   ],
 };
+
+/**
+ * Grafo no dirigido, conexo y con pesos distintos para Kruskal y Prim (7 vértices).
+ * Al ser los pesos distintos, el árbol de expansión mínima es único y ambos
+ * algoritmos obtienen exactamente el mismo.
+ */
+export const mstGraph: Graph = {
+  directed: false,
+  nodes: [
+    { id: 0, x: 80, y: 200 },
+    { id: 1, x: 200, y: 70 },
+    { id: 2, x: 370, y: 70 },
+    { id: 3, x: 200, y: 330 },
+    { id: 4, x: 400, y: 200 },
+    { id: 5, x: 370, y: 340 },
+    { id: 6, x: 540, y: 260 },
+  ],
+  edges: [
+    { from: 0, to: 1, weight: 7 },
+    { from: 0, to: 3, weight: 5 },
+    { from: 1, to: 2, weight: 8 },
+    { from: 1, to: 3, weight: 9 },
+    { from: 1, to: 4, weight: 12 },
+    { from: 2, to: 4, weight: 3 },
+    { from: 3, to: 4, weight: 15 },
+    { from: 3, to: 5, weight: 6 },
+    { from: 4, to: 5, weight: 10 },
+    { from: 4, to: 6, weight: 11 },
+    { from: 5, to: 6, weight: 13 },
+  ],
+};
