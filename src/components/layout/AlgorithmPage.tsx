@@ -47,7 +47,7 @@ function AlgorithmView({ def }: { def: AlgorithmDef }) {
         <div className="algo-column">
           <section className="panel">
             <GraphCanvas graph={def.graph} step={step} />
-            <Legend />
+            <Legend config={def.legend} />
           </section>
           <section className="panel">
             <Controls />
