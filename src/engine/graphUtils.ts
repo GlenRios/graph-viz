@@ -27,3 +27,13 @@ export function neighbors(graph: Graph, u: number): Neighbor[] {
   }
   return result.sort((a, b) => a.to - b.to);
 }
+
+/** Formatea una distancia; el infinito se muestra como ∞. */
+export function fmtDist(d: number): string {
+  return Number.isFinite(d) ? String(d) : '∞';
+}
+
+/** Suma escrita como texto; los sumandos negativos van entre paréntesis. */
+export function fmtAdd(a: number, b: number): string {
+  return b < 0 ? `${a} + (${b})` : `${a} + ${b}`;
+}

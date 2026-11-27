@@ -1,4 +1,5 @@
 import type { Step } from '../../engine/types';
+import { TablePanel } from './TablePanel';
 
 interface StepInfoProps {
   step?: Step;
@@ -26,6 +27,7 @@ export function StepInfo({ step }: StepInfoProps) {
           )}
         </div>
       ))}
+      {step.table && <TablePanel table={step.table} />}
     </div>
   );
 }

@@ -28,6 +28,19 @@ export interface StructureSnapshot {
   items: (number | string)[];
 }
 
+/** Papel de una celda resaltada en una tabla. */
+export type CellRole = 'active' | 'updated' | 'source';
+
+/** Tabla mostrada junto al grafo (distancias, matriz de distancias...). */
+export interface TableSnapshot {
+  title: string;
+  rowLabels: string[];
+  colLabels: string[];
+  cells: string[][];
+  /** Celdas resaltadas; la clave es "fila,columna". */
+  highlights?: Record<string, CellRole>;
+}
+
 /** Una "foto" completa del estado del algoritmo; permite ir adelante y atrás. */
 export interface Step {
   /** Línea (1-indexada) del código mostrado que se está ejecutando. */
@@ -37,6 +50,15 @@ export interface Step {
   edgeStates: Record<string, EdgeState>;
   note: string;
   structures: StructureSnapshot[];
+  /** Texto pequeño sobre cada nodo (p. ej. su distancia provisional). */
+  nodeLabels?: Record<number, string>;
+  table?: TableSnapshot;
 }
 
 export type Algorithm = (graph: Graph, start: number) => Generator<Step, void, undefined>;
+
+/** Qué significa cada estado en un algoritmo concreto; los ausentes no se muestran. */
+export interface LegendConfig {
+  nodes: Partial<Record<NodeState, string>>;
+  edges: Partial<Record<EdgeState, string>>;
+}

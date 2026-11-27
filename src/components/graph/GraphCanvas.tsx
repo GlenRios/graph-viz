@@ -1,10 +1,49 @@
-import type { Graph, Step } from '../../engine/types';
+import { useMemo } from 'react';
+import type { Graph, GraphNode, Step } from '../../engine/types';
 import { edgeKey } from '../../engine/graphUtils';
 import { edgeVisuals, nodeVisuals } from './visuals';
 
 const NODE_RADIUS = 20;
 const ARROW_SIZE = 10;
+const LABEL_OFFSET = 12;
+const LABEL_DISTANCE = NODE_RADIUS + 18;
 const TRANSITION = 'fill 0.3s, stroke 0.3s, stroke-width 0.3s';
+
+/** Direcciones candidatas para la etiqueta de un nodo, en orden de preferencia (arriba primero). */
+const LABEL_CANDIDATES = [-90, -45, -135, 0, 180, 45, 135, 90].map((deg) => (deg * Math.PI) / 180);
+
+/** Elige la dirección más alejada de las aristas que inciden en el nodo. */
+function labelAngle(graph: Graph, node: GraphNode, nodeById: Map<number, GraphNode>): number {
+  const incident: number[] = [];
+  for (const e of graph.edges) {
+    const other =
+      e.from === node.id ? nodeById.get(e.to) : e.to === node.id ? nodeById.get(e.from) : undefined;
+    if (other) incident.push(Math.atan2(other.y - node.y, other.x - node.x));
+  }
+
+  let best = LABEL_CANDIDATES[0];
+  let bestScore = -1;
+  for (const candidate of LABEL_CANDIDATES) {
+    let score = Math.PI;
+    for (const angle of incident) {
+      let diff = Math.abs(candidate - angle) % (2 * Math.PI);
+      if (diff > Math.PI) diff = 2 * Math.PI - diff;
+      score = Math.min(score, diff);
+    }
+    if (score > bestScore + 1e-9) {
+      bestScore = score;
+      best = candidate;
+    }
+  }
+  return best;
+}
+
+/** Contorno del color de fondo para que el texto se lea sobre las líneas. */
+const HALO = {
+  stroke: 'var(--surface)',
+  strokeWidth: 4,
+  paintOrder: 'stroke',
+} as const;
 
 interface GraphCanvasProps {
   graph: Graph;
@@ -12,7 +51,11 @@ interface GraphCanvasProps {
 }
 
 export function GraphCanvas({ graph, step }: GraphCanvasProps) {
-  const nodeById = new Map(graph.nodes.map((n) => [n.id, n]));
+  const nodeById = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph]);
+  const labelAngles = useMemo(
+    () => new Map(graph.nodes.map((n) => [n.id, labelAngle(graph, n, nodeById)])),
+    [graph, nodeById],
+  );
 
   return (
     <svg
@@ -43,6 +86,16 @@ export function GraphCanvas({ graph, step }: GraphCanvasProps) {
         const baseY = endY - uy * ARROW_SIZE;
         const arrow = `${endX},${endY} ${baseX - (uy * ARROW_SIZE) / 2},${baseY + (ux * ARROW_SIZE) / 2} ${baseX + (uy * ARROW_SIZE) / 2},${baseY - (ux * ARROW_SIZE) / 2}`;
 
+        // El peso se coloca junto a la arista, desplazado en perpendicular (hacia arriba si se puede).
+        let nx = -uy;
+        let ny = ux;
+        if (ny > 0) {
+          nx = -nx;
+          ny = -ny;
+        }
+        const labelX = (a.x + b.x) / 2 + nx * LABEL_OFFSET;
+        const labelY = (a.y + b.y) / 2 + ny * LABEL_OFFSET;
+
         return (
           <g key={key}>
             <line
@@ -62,11 +115,12 @@ export function GraphCanvas({ graph, step }: GraphCanvasProps) {
             )}
             {e.weight !== undefined && (
               <text
-                x={(a.x + b.x) / 2}
-                y={(a.y + b.y) / 2 - 8}
+                x={labelX}
+                y={labelY}
                 textAnchor="middle"
+                dominantBaseline="central"
                 fontSize={14}
-                style={{ fill: 'var(--text-muted)' }}
+                style={{ fill: 'var(--text-muted)', ...HALO }}
               >
                 {e.weight}
               </text>
@@ -77,6 +131,8 @@ export function GraphCanvas({ graph, step }: GraphCanvasProps) {
 
       {graph.nodes.map((n) => {
         const visual = nodeVisuals[step?.nodeStates[n.id] ?? 'default'];
+        const label = step?.nodeLabels?.[n.id];
+        const angle = labelAngles.get(n.id) ?? -Math.PI / 2;
         return (
           <g key={n.id}>
             {visual.ring && (
@@ -110,6 +166,19 @@ export function GraphCanvas({ graph, step }: GraphCanvasProps) {
             >
               {n.id}
             </text>
+            {label !== undefined && (
+              <text
+                x={n.x + Math.cos(angle) * LABEL_DISTANCE}
+                y={n.y + Math.sin(angle) * LABEL_DISTANCE}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize={14}
+                fontWeight={700}
+                style={{ fill: 'var(--accent)', userSelect: 'none', ...HALO }}
+              >
+                {label}
+              </text>
+            )}
           </g>
         );
       })}

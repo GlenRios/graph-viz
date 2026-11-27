@@ -1,4 +1,4 @@
-import type { EdgeState, NodeState } from '../../engine/types';
+import type { EdgeState, LegendConfig, NodeState } from '../../engine/types';
 
 export interface NodeVisual {
   fill: string;
@@ -56,4 +56,28 @@ export const edgeVisuals: Record<EdgeState, EdgeVisual> = {
   active: { stroke: 'var(--state-current)', strokeWidth: 4 },
   tree: { stroke: 'var(--state-tree)', strokeWidth: 4 },
   discarded: { stroke: 'var(--state-discarded)', strokeWidth: 2, dash: '6 4' },
+};
+
+/** Orden en que se muestran los estados en la leyenda. */
+export const NODE_LEGEND_ORDER: NodeState[] = [
+  'default',
+  'frontier',
+  'current',
+  'visited',
+  'discarded',
+];
+export const EDGE_LEGEND_ORDER: EdgeState[] = ['default', 'active', 'tree', 'discarded'];
+
+/** Leyenda por defecto (recorridos BFS y DFS). */
+export const defaultLegend: LegendConfig = {
+  nodes: {
+    default: 'Sin visitar',
+    frontier: 'En espera (cola/pila)',
+    current: 'Nodo actual',
+    visited: 'Procesado',
+  },
+  edges: {
+    tree: 'Arista del árbol',
+    discarded: 'Arista descartada',
+  },
 };

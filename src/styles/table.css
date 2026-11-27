@@ -1,0 +1,47 @@
+.step-table-wrap {
+  margin-top: 0.75rem;
+}
+
+.step-table-scroll {
+  overflow-x: auto;
+}
+
+.step-table {
+  border-collapse: collapse;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9rem;
+}
+
+.step-table th,
+.step-table td {
+  min-width: 2.4rem;
+  padding: 0.25rem 0.5rem;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+
+.step-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+  background: var(--bg);
+}
+
+/* Las celdas resaltadas no dependen solo del color: borde y grosor distintos. */
+.step-table td.cell-active {
+  background: color-mix(in srgb, var(--state-current) 25%, transparent);
+  outline: 2px solid var(--state-current);
+  outline-offset: -2px;
+}
+
+.step-table td.cell-updated {
+  background: color-mix(in srgb, var(--state-visited) 30%, transparent);
+  outline: 2px solid var(--state-visited);
+  outline-offset: -2px;
+  font-weight: 700;
+}
+
+.step-table td.cell-source {
+  background: color-mix(in srgb, var(--state-frontier) 18%, transparent);
+  outline: 2px dashed var(--state-frontier);
+  outline-offset: -2px;
+}
