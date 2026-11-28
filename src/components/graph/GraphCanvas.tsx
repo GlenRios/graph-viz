@@ -50,7 +50,9 @@ interface GraphCanvasProps {
   step?: Step;
 }
 
-export function GraphCanvas({ graph, step }: GraphCanvasProps) {
+export function GraphCanvas({ graph: baseGraph, step }: GraphCanvasProps) {
+  // Un paso puede traer su propio grafo (transpuesto, condensación...).
+  const graph = step?.graph ?? baseGraph;
   const nodeById = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph]);
   const labelAngles = useMemo(
     () => new Map(graph.nodes.map((n) => [n.id, labelAngle(graph, n, nodeById)])),

@@ -53,6 +53,12 @@ export interface Step {
   /** Texto pequeño sobre cada nodo (p. ej. su distancia provisional). */
   nodeLabels?: Record<number, string>;
   table?: TableSnapshot;
+  /**
+   * Grafo alterno que se dibuja en este paso en lugar del original (p. ej. el
+   * grafo transpuesto o el grafo de componentes). Los estados y etiquetas del
+   * paso se refieren a los vértices y aristas de este grafo.
+   */
+  graph?: Graph;
 }
 
 export type Algorithm = (graph: Graph, start: number) => Generator<Step, void, undefined>;
