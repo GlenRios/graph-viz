@@ -2,24 +2,34 @@ import type { Algorithm, Graph, LegendConfig } from '../engine/types';
 import {
   bellmanFordGraph,
   connectivityGraph,
+  cyclicGraph,
+  dagGraph,
+  dagWeightedGraph,
   dijkstraGraph,
   floydWarshallGraph,
   mstGraph,
   sampleGraph,
   sccGraph,
+  twoSatSatGraph,
+  twoSatUnsatGraph,
 } from '../data/sampleGraphs';
+import { formulaText } from '../engine/graphUtils';
 import { articulationTheory } from '../theory/articulation';
 import { bellmanFordTheory } from '../theory/bellmanFord';
 import { bfsTheory } from '../theory/bfs';
 import { bridgeTreeTheory } from '../theory/bridgeTree';
 import { bridgesTheory } from '../theory/bridges';
+import { dagPathsTheory } from '../theory/dagPaths';
 import { dfsTheory } from '../theory/dfs';
 import { dijkstraTheory } from '../theory/dijkstra';
 import { floydWarshallTheory } from '../theory/floydWarshall';
+import { kahnTheory } from '../theory/kahn';
 import { kosarajuTheory } from '../theory/kosaraju';
 import { kruskalTheory } from '../theory/kruskal';
 import { primTheory } from '../theory/prim';
 import { tarjanTheory } from '../theory/tarjan';
+import { topoDfsTheory } from '../theory/topoDfs';
+import { twoSatTheory } from '../theory/twoSat';
 import type { Theory } from '../theory/types';
 import {
   articulationAlg,
@@ -29,6 +39,9 @@ import {
   bridgesAlg,
   bridgesCode,
 } from './connectivity/lowlink';
+import { dagPaths, dagPathsCode } from './dag/dagPaths';
+import { kahn, kahnCode } from './dag/kahn';
+import { topoDfs, topoDfsCode } from './dag/topoDfs';
 import { bfs, bfsCode } from './graphs/bfs';
 import { dfs, dfsCode } from './graphs/dfs';
 import { kruskal, kruskalCode } from './mst/kruskal';
@@ -38,8 +51,9 @@ import { dijkstra, dijkstraCode } from './paths/dijkstra';
 import { floydWarshall, floydWarshallCode } from './paths/floydWarshall';
 import { kosaraju, kosarajuCode } from './scc/kosaraju';
 import { tarjan, tarjanCode } from './scc/tarjan';
+import { twoSat, twoSatCode } from './scc/twoSat';
 
-export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'trees';
+export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'trees';
 
 export const categoryLabels: Record<Category, string> = {
   graphs: 'Grafos',
@@ -47,8 +61,18 @@ export const categoryLabels: Record<Category, string> = {
   mst: 'Árbol de expansión mínima',
   connectivity: 'Conectividad (no dirigidos)',
   scc: 'Componentes fuertemente conexas',
+  dag: 'Grafos acíclicos dirigidos (DAG)',
   trees: 'Árboles',
 };
+
+/** Un grafo de ejemplo seleccionable en la página del algoritmo. */
+export interface Example {
+  label: string;
+  graph: Graph;
+  start: number;
+  /** Texto bajo el selector (p. ej. la fórmula de 2-SAT). */
+  caption?: string;
+}
 
 export interface AlgorithmDef {
   slug: string;
@@ -63,6 +87,8 @@ export interface AlgorithmDef {
   theory: Theory;
   /** Leyenda propia; si falta se usa la de los recorridos (BFS/DFS). */
   legend?: LegendConfig;
+  /** Ejemplos alternativos; si faltan solo se usa `graph` y `start`. */
+  examples?: Example[];
 }
 
 export const algorithms: AlgorithmDef[] = [
@@ -340,6 +366,132 @@ export const algorithms: AlgorithmDef[] = [
       edges: {
         active: 'Arista que se examina',
         tree: 'Arista del árbol DFS',
+      },
+    },
+  },
+  {
+    slug: '2-sat',
+    category: 'scc',
+    name: '2-SAT',
+    description:
+      'Decide si una fórmula con cláusulas de dos literales es satisfacible. Cada cláusula (a ∨ b) se convierte en las implicaciones ¬a → b y ¬b → a; la fórmula es satisfacible si y solo si ninguna variable comparte componente fuertemente conexa con su negación, y las componentes dan una asignación. Usa el Tarjan de su página.',
+    complexity: 'O(n + m)',
+    code: twoSatCode,
+    run: twoSat,
+    graph: twoSatSatGraph,
+    start: 0,
+    theory: twoSatTheory,
+    examples: [
+      {
+        label: 'Satisfacible',
+        graph: twoSatSatGraph,
+        start: 0,
+        caption: formulaText(twoSatSatGraph.clauses ?? []),
+      },
+      {
+        label: 'No satisfacible',
+        graph: twoSatUnsatGraph,
+        start: 0,
+        caption: formulaText(twoSatUnsatGraph.clauses ?? []),
+      },
+    ],
+    legend: {
+      nodes: {
+        default: 'Sin visitar (al final: literal falso)',
+        frontier: 'En la pila st',
+        current: 'Vértice actual o variable que se comprueba',
+        visited: 'Con componente asignada (al final: literal verdadero)',
+        discarded: 'Conflicto: x y ¬x en la misma componente',
+      },
+      edges: {
+        active: 'Arista que se añade o se examina',
+        tree: 'Arista del árbol DFS',
+      },
+    },
+  },
+  {
+    slug: 'kahn',
+    category: 'dag',
+    name: 'Orden topológico (Kahn)',
+    description:
+      'Ordena los vértices de un grafo dirigido para que toda arista vaya de un vértice anterior a uno posterior. Saca repetidamente un vértice sin aristas entrantes pendientes, usando una cola. Si no se pueden sacar todos, hay un ciclo. La etiqueta de cada vértice es su grado de entrada pendiente y, al salir, su posición #k.',
+    complexity: 'O(V + E)',
+    code: kahnCode,
+    run: kahn,
+    graph: dagGraph,
+    start: 0,
+    theory: kahnTheory,
+    examples: [
+      { label: 'DAG', graph: dagGraph, start: 0 },
+      { label: 'Con un ciclo', graph: cyclicGraph, start: 0 },
+    ],
+    legend: {
+      nodes: {
+        default: 'Esperando a sus predecesores',
+        frontier: 'En la cola (indeg = 0)',
+        current: 'Vértice que se saca',
+        visited: 'Ya en el orden (#posición)',
+        discarded: 'No se pudo sacar: está en un ciclo o depende de uno',
+      },
+      edges: {
+        active: 'Arista que se examina',
+        discarded: 'Arista ya quitada (contada)',
+      },
+    },
+  },
+  {
+    slug: 'topological-dfs',
+    category: 'dag',
+    name: 'Orden topológico (DFS)',
+    description:
+      'Hace un DFS y apunta los vértices en el orden en que terminan; el orden inverso es topológico. Con tres colores (WHITE, GRAY, BLACK) detecta también los ciclos: una arista hacia un vértice GRAY es de retroceso. La etiqueta de cada vértice es su orden de finalización y, al final, su posición.',
+    complexity: 'O(V + E)',
+    code: topoDfsCode,
+    run: topoDfs,
+    graph: dagGraph,
+    start: 0,
+    theory: topoDfsTheory,
+    examples: [
+      { label: 'DAG', graph: dagGraph, start: 0 },
+      { label: 'Con un ciclo', graph: cyclicGraph, start: 0 },
+    ],
+    legend: {
+      nodes: {
+        default: 'WHITE (sin visitar)',
+        frontier: 'GRAY (en la recursión)',
+        current: 'Vértice actual',
+        visited: 'BLACK (terminado)',
+        discarded: 'En un ciclo detectado',
+      },
+      edges: {
+        active: 'Arista que se examina',
+        tree: 'Arista del árbol DFS',
+        discarded: 'Arista de retroceso (cierra un ciclo)',
+      },
+    },
+  },
+  {
+    slug: 'dag-shortest-paths',
+    category: 'dag',
+    name: 'Caminos mínimos en un DAG',
+    description:
+      'Distancias mínimas desde un origen en un grafo dirigido acíclico, con pesos de cualquier signo. Se procesan los vértices en orden topológico y se relajan sus aristas salientes: una sola pasada, sin cola de prioridad.',
+    complexity: 'O(V + E)',
+    code: dagPathsCode,
+    run: dagPaths,
+    graph: dagWeightedGraph,
+    start: 5,
+    theory: dagPathsTheory,
+    legend: {
+      nodes: {
+        default: 'Sin alcanzar (∞)',
+        frontier: 'Distancia provisional',
+        current: 'Vértice que se procesa',
+        visited: 'Procesado (distancia definitiva)',
+      },
+      edges: {
+        active: 'Arista que se examina',
+        tree: 'Arista del árbol de caminos mínimos',
       },
     },
   },

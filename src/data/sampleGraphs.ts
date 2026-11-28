@@ -1,4 +1,5 @@
 import type { Graph } from '../engine/types';
+import { implicationEdges, litName } from '../engine/graphUtils';
 
 /** Grafo no dirigido de ejemplo (BFS y DFS), con coordenadas para un lienzo de 600x400. */
 export const sampleGraph: Graph = {
@@ -201,3 +202,117 @@ export const sccGraph: Graph = {
     { from: 7, to: 9 },
   ],
 };
+
+/**
+ * DAG de 8 vértices dibujado por capas. Los ids no siguen un orden topológico
+ * a propósito, para que el orden que se obtiene no sea simplemente 0, 1, 2...
+ */
+const dagNodes = [
+  { id: 5, x: 60, y: 200 },
+  { id: 2, x: 190, y: 100 },
+  { id: 6, x: 190, y: 300 },
+  { id: 0, x: 340, y: 60 },
+  { id: 4, x: 340, y: 200 },
+  { id: 7, x: 340, y: 340 },
+  { id: 1, x: 500, y: 120 },
+  { id: 3, x: 500, y: 280 },
+].sort((a, b) => a.id - b.id);
+
+/** Grafo dirigido acíclico para el orden topológico. */
+export const dagGraph: Graph = {
+  directed: true,
+  nodes: dagNodes,
+  edges: [
+    { from: 5, to: 2 },
+    { from: 5, to: 6 },
+    { from: 2, to: 0 },
+    { from: 2, to: 4 },
+    { from: 6, to: 4 },
+    { from: 6, to: 7 },
+    { from: 0, to: 1 },
+    { from: 4, to: 1 },
+    { from: 4, to: 3 },
+    { from: 7, to: 3 },
+  ],
+};
+
+/** El mismo grafo con la arista 1→2 añadida, que cierra el ciclo 2 → 0 → 1 → 2. */
+export const cyclicGraph: Graph = {
+  directed: true,
+  nodes: dagNodes,
+  edges: [...dagGraph.edges, { from: 1, to: 2 }],
+};
+
+/** El mismo DAG con pesos, uno de ellos negativo, para caminos mínimos en un DAG. */
+export const dagWeightedGraph: Graph = {
+  directed: true,
+  nodes: dagNodes,
+  edges: [
+    { from: 5, to: 2, weight: 4 },
+    { from: 5, to: 6, weight: 2 },
+    { from: 2, to: 0, weight: 3 },
+    { from: 2, to: 4, weight: 5 },
+    { from: 6, to: 4, weight: 1 },
+    { from: 6, to: 7, weight: 6 },
+    { from: 0, to: 1, weight: 2 },
+    { from: 4, to: 1, weight: -3 },
+    { from: 4, to: 3, weight: 4 },
+    { from: 7, to: 3, weight: 1 },
+  ],
+};
+
+/**
+ * Grafo de implicaciones de una fórmula 2-SAT. Cada variable x_i da dos
+ * vértices: 2(i-1) para x_i y 2(i-1)+1 para ¬x_i. Las aristas salen de las cláusulas.
+ */
+function implicationGraph(positions: [number, number][], clauses: [number, number][]): Graph {
+  return {
+    directed: true,
+    nodes: positions.map(([x, y], id) => ({ id, x, y, label: litName(id) })),
+    edges: implicationEdges(clauses),
+    clauses,
+  };
+}
+
+/**
+ * 2-SAT satisfiable: (x1∨x2) ∧ (x1∨x3) ∧ (x1∨x4) ∧ (x2∨x3) ∧ (¬x2∨x4) ∧ (¬x3∨¬x4).
+ * Sus componentes son {¬x1}, {x1} y dos ciclos de tres literales, uno simétrico del otro.
+ */
+export const twoSatSatGraph: Graph = implicationGraph(
+  [
+    [300, 345], // x1 (sumidero)
+    [300, 60], // ¬x1 (fuente)
+    [470, 120], // x2
+    [130, 120], // ¬x2
+    [70, 250], // x3
+    [530, 250], // ¬x3
+    [400, 280], // x4
+    [200, 280], // ¬x4
+  ],
+  [
+    [0, 2],
+    [0, 4],
+    [0, 6],
+    [2, 4],
+    [3, 6],
+    [5, 7],
+  ],
+);
+
+/** 2-SAT insatisfacible: (x1∨x2) ∧ (x1∨¬x2) ∧ (¬x1∨x3) ∧ (¬x1∨¬x3). */
+export const twoSatUnsatGraph: Graph = implicationGraph(
+  [
+    [150, 200], // x1
+    [450, 200], // ¬x1
+    [300, 60], // x2
+    [300, 150], // ¬x2
+    [300, 250], // x3
+    [300, 340], // ¬x3
+  ],
+  [
+    [0, 2],
+    [0, 3],
+    [1, 4],
+    [1, 5],
+  ],
+);
