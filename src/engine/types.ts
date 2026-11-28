@@ -2,6 +2,8 @@ export interface GraphNode {
   id: number;
   x: number;
   y: number;
+  /** Texto que se dibuja dentro del nodo en lugar del id (p. ej. "¬x2" en 2-SAT). */
+  label?: string;
 }
 
 export interface GraphEdge {
@@ -14,6 +16,11 @@ export interface Graph {
   directed: boolean;
   nodes: GraphNode[];
   edges: GraphEdge[];
+  /**
+   * Solo 2-SAT: cláusulas (a ∨ b) dadas por literales, con la codificación
+   * literal 2i = x_i y 2i+1 = ¬x_i. Las aristas del grafo son sus implicaciones.
+   */
+  clauses?: [number, number][];
 }
 
 /** Estado visual de un nodo en un paso de la animación. */

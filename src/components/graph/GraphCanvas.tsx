@@ -162,11 +162,11 @@ export function GraphCanvas({ graph: baseGraph, step }: GraphCanvasProps) {
               y={n.y}
               textAnchor="middle"
               dominantBaseline="central"
-              fontSize={16}
+              fontSize={(n.label ?? '').length > 2 ? 14 : 16}
               fontWeight={600}
               style={{ fill: visual.text, userSelect: 'none' }}
             >
-              {n.id}
+              {n.label ?? n.id}
             </text>
             {label !== undefined && (
               <text

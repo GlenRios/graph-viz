@@ -135,6 +135,27 @@
   height: auto;
 }
 
+/* ===== Selector de ejemplos ===== */
+.example-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.example-picker button.selected {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.example-caption {
+  margin: 0.5rem 0 0;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9rem;
+}
+
 /* ===== Leyenda ===== */
 .legend {
   display: flex;
@@ -255,4 +276,8 @@
   .algo-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.theory-panel {
+  margin-top: 1rem;
 }

@@ -1,7 +1,7 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { findAlgorithm } from '../../algorithms/registry';
-import type { AlgorithmDef } from '../../algorithms/registry';
+import type { AlgorithmDef, Example } from '../../algorithms/registry';
 import { runAlgorithm } from '../../engine/runner';
 import { usePlayerStore } from '../../store/playerStore';
 import { CodePanel } from '../code/CodePanel';
@@ -23,7 +23,16 @@ export function AlgorithmPage() {
 }
 
 function AlgorithmView({ def }: { def: AlgorithmDef }) {
-  const steps = useMemo(() => runAlgorithm(def.run, def.graph, def.start), [def]);
+  const [exampleIndex, setExampleIndex] = useState(0);
+  // Sin ejemplos propios, el único ejemplo es el grafo por defecto del algoritmo.
+  const example: Pick<Example, 'graph' | 'start' | 'caption'> = def.examples?.[exampleIndex] ?? {
+    graph: def.graph,
+    start: def.start,
+  };
+  const steps = useMemo(
+    () => runAlgorithm(def.run, example.graph, example.start),
+    [def, example.graph, example.start],
+  );
   const index = usePlayerStore((s) => s.index);
 
   useEffect(() => {
@@ -43,10 +52,27 @@ function AlgorithmView({ def }: { def: AlgorithmDef }) {
         </p>
       </header>
 
+      {def.examples && def.examples.length > 1 && (
+        <div className="example-picker" role="group" aria-label="Ejemplo">
+          <span className="muted">Ejemplo:</span>
+          {def.examples.map((ex, i) => (
+            <button
+              key={ex.label}
+              onClick={() => setExampleIndex(i)}
+              aria-pressed={i === exampleIndex}
+              className={i === exampleIndex ? 'selected' : undefined}
+            >
+              {ex.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {example.caption && <p className="example-caption">{example.caption}</p>}
+
       <div className="algo-grid">
         <div className="algo-column">
           <section className="panel">
-            <GraphCanvas graph={def.graph} step={step} />
+            <GraphCanvas graph={example.graph} step={step} />
             <Legend config={def.legend} />
           </section>
           <section className="panel">

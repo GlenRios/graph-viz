@@ -37,3 +37,34 @@ export function fmtDist(d: number): string {
 export function fmtAdd(a: number, b: number): string {
   return b < 0 ? `${a} + (${b})` : `${a} + ${b}`;
 }
+
+/** Nombre de un literal de 2-SAT: 2i es x_{i+1} y 2i+1 es ¬x_{i+1}. */
+export function litName(l: number): string {
+  return `${l % 2 === 1 ? '¬' : ''}x${Math.floor(l / 2) + 1}`;
+}
+
+/**
+ * Aristas del grafo de implicaciones de una fórmula 2-SAT: la cláusula (a ∨ b)
+ * da ¬a→b y ¬b→a. Se omiten las repetidas (p. ej. en una cláusula (a ∨ a)).
+ */
+export function implicationEdges(clauses: [number, number][]): { from: number; to: number }[] {
+  const seen = new Set<string>();
+  const edges: { from: number; to: number }[] = [];
+  for (const [a, b] of clauses) {
+    for (const [from, to] of [
+      [a ^ 1, b],
+      [b ^ 1, a],
+    ]) {
+      const key = `${from}-${to}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      edges.push({ from, to });
+    }
+  }
+  return edges;
+}
+
+/** Fórmula en texto: (x1 ∨ x2) ∧ (¬x1 ∨ x3) ∧ ... */
+export function formulaText(clauses: [number, number][]): string {
+  return clauses.map(([a, b]) => `(${litName(a)} ∨ ${litName(b)})`).join(' ∧ ');
+}
