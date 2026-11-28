@@ -1,19 +1,34 @@
 import type { Algorithm, Graph, LegendConfig } from '../engine/types';
 import {
   bellmanFordGraph,
+  connectivityGraph,
   dijkstraGraph,
   floydWarshallGraph,
   mstGraph,
   sampleGraph,
+  sccGraph,
 } from '../data/sampleGraphs';
+import { articulationTheory } from '../theory/articulation';
 import { bellmanFordTheory } from '../theory/bellmanFord';
 import { bfsTheory } from '../theory/bfs';
+import { bridgeTreeTheory } from '../theory/bridgeTree';
+import { bridgesTheory } from '../theory/bridges';
 import { dfsTheory } from '../theory/dfs';
 import { dijkstraTheory } from '../theory/dijkstra';
 import { floydWarshallTheory } from '../theory/floydWarshall';
+import { kosarajuTheory } from '../theory/kosaraju';
 import { kruskalTheory } from '../theory/kruskal';
 import { primTheory } from '../theory/prim';
+import { tarjanTheory } from '../theory/tarjan';
 import type { Theory } from '../theory/types';
+import {
+  articulationAlg,
+  articulationCode,
+  bridgeTreeAlg,
+  bridgeTreeCode,
+  bridgesAlg,
+  bridgesCode,
+} from './connectivity/lowlink';
 import { bfs, bfsCode } from './graphs/bfs';
 import { dfs, dfsCode } from './graphs/dfs';
 import { kruskal, kruskalCode } from './mst/kruskal';
@@ -21,13 +36,17 @@ import { prim, primCode } from './mst/prim';
 import { bellmanFord, bellmanFordCode } from './paths/bellmanFord';
 import { dijkstra, dijkstraCode } from './paths/dijkstra';
 import { floydWarshall, floydWarshallCode } from './paths/floydWarshall';
+import { kosaraju, kosarajuCode } from './scc/kosaraju';
+import { tarjan, tarjanCode } from './scc/tarjan';
 
-export type Category = 'graphs' | 'paths' | 'mst' | 'trees';
+export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'trees';
 
 export const categoryLabels: Record<Category, string> = {
   graphs: 'Grafos',
   paths: 'Caminos mínimos',
   mst: 'Árbol de expansión mínima',
+  connectivity: 'Conectividad (no dirigidos)',
+  scc: 'Componentes fuertemente conexas',
   trees: 'Árboles',
 };
 
@@ -193,6 +212,134 @@ export const algorithms: AlgorithmDef[] = [
         active: 'Arista candidata o que se examina',
         tree: 'Arista del árbol de expansión mínima',
         discarded: 'Descartada (cerraría un ciclo)',
+      },
+    },
+  },
+  {
+    slug: 'bridges',
+    category: 'connectivity',
+    name: 'Puentes',
+    description:
+      'Aristas cuya eliminación desconecta el grafo. Un solo DFS calcula para cada vértice su orden de entrada (tin) y su low-link; la etiqueta de cada vértice es tin/low.',
+    complexity: 'O(V + E)',
+    code: bridgesCode,
+    run: bridgesAlg,
+    graph: connectivityGraph,
+    start: 0,
+    theory: bridgesTheory,
+    legend: {
+      nodes: {
+        default: 'Sin visitar',
+        frontier: 'En el camino actual del DFS',
+        current: 'Vértice actual',
+        visited: 'Terminado',
+      },
+      edges: {
+        active: 'Arista que se examina',
+        tree: 'Arista del árbol DFS',
+        discarded: 'Puente',
+      },
+    },
+  },
+  {
+    slug: 'articulation-points',
+    category: 'connectivity',
+    name: 'Puntos de articulación',
+    description:
+      'Vértices cuya eliminación desconecta el grafo. Se usa el mismo DFS con low-link: un vértice que no es la raíz lo es si algún hijo no puede subir por encima de él; la raíz lo es si tiene más de un hijo.',
+    complexity: 'O(V + E)',
+    code: articulationCode,
+    run: articulationAlg,
+    graph: connectivityGraph,
+    start: 0,
+    theory: articulationTheory,
+    legend: {
+      nodes: {
+        default: 'Sin visitar',
+        frontier: 'En el camino actual del DFS',
+        current: 'Vértice actual',
+        visited: 'Terminado',
+        discarded: 'Punto de articulación',
+      },
+      edges: {
+        active: 'Arista que se examina',
+        tree: 'Arista del árbol DFS',
+      },
+    },
+  },
+  {
+    slug: 'bridge-tree',
+    category: 'connectivity',
+    name: 'Árbol de puentes',
+    description:
+      'Componentes 2-aristo-conexas (lo que queda al quitar los puentes) obtenidas con una pila en el mismo DFS, y árbol que resulta de contraer cada componente a un vértice y conservar los puentes.',
+    complexity: 'O(V + E)',
+    code: bridgeTreeCode,
+    run: bridgeTreeAlg,
+    graph: connectivityGraph,
+    start: 0,
+    theory: bridgeTreeTheory,
+    legend: {
+      nodes: {
+        default: 'Sin visitar',
+        frontier: 'En la pila st',
+        current: 'Vértice actual',
+        visited: 'Ya asignado a una componente',
+      },
+      edges: {
+        active: 'Arista que se examina',
+        tree: 'Arista del árbol DFS (y del árbol de puentes)',
+        discarded: 'Puente',
+      },
+    },
+  },
+  {
+    slug: 'tarjan',
+    category: 'scc',
+    name: 'Tarjan (SCC)',
+    description:
+      'Componentes fuertemente conexas con un solo DFS y una pila. Un vértice cuyo low-link es igual a su orden de entrada es la raíz de una componente, y se desapila toda ella. Al final se muestra el grafo de condensación.',
+    complexity: 'O(V + E)',
+    code: tarjanCode,
+    run: tarjan,
+    graph: sccGraph,
+    start: 0,
+    theory: tarjanTheory,
+    legend: {
+      nodes: {
+        default: 'Sin visitar',
+        frontier: 'En la pila st',
+        current: 'Vértice actual',
+        visited: 'Ya asignado a una componente',
+      },
+      edges: {
+        active: 'Arista que se examina',
+        tree: 'Arista del árbol DFS',
+      },
+    },
+  },
+  {
+    slug: 'kosaraju',
+    category: 'scc',
+    name: 'Kosaraju (SCC)',
+    description:
+      'Componentes fuertemente conexas con dos DFS: el primero ordena los vértices por tiempo de finalización y el segundo, sobre el grafo transpuesto y en ese orden inverso, recorre una componente completa cada vez. Al final se muestra el grafo de condensación.',
+    complexity: 'O(V + E)',
+    code: kosarajuCode,
+    run: kosaraju,
+    graph: sccGraph,
+    start: 0,
+    theory: kosarajuTheory,
+    legend: {
+      nodes: {
+        default: 'Sin visitar',
+        frontier: 'En el camino actual del DFS',
+        current: 'Vértice actual',
+        visited: 'Terminado (fase 1) o con componente (fase 2)',
+      },
+      edges: {
+        active: 'Arista que se examina',
+        tree: 'Arista del árbol DFS',
       },
     },
   },
