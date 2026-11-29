@@ -316,3 +316,32 @@ export const twoSatUnsatGraph: Graph = implicationGraph(
     [1, 5],
   ],
 );
+
+/**
+ * Red de flujo de 6 vértices (origen s, sumidero t) sin aristas antiparalelas,
+ * para que cada arista se dibuje una sola vez con su etiqueta "flujo/capacidad".
+ * Valor del flujo máximo: 12. Corte mínimo: {s→1, 2→4}.
+ */
+export const flowGraph: Graph = {
+  directed: true,
+  sink: 5,
+  nodes: [
+    { id: 0, x: 60, y: 200, label: 's' },
+    { id: 1, x: 210, y: 80 },
+    { id: 2, x: 210, y: 320 },
+    { id: 3, x: 390, y: 80 },
+    { id: 4, x: 390, y: 320 },
+    { id: 5, x: 540, y: 200, label: 't' },
+  ],
+  edges: [
+    { from: 0, to: 1, weight: 7 },
+    { from: 0, to: 2, weight: 6 },
+    { from: 1, to: 2, weight: 5 },
+    { from: 1, to: 3, weight: 5 },
+    { from: 1, to: 4, weight: 4 },
+    { from: 2, to: 4, weight: 5 },
+    { from: 3, to: 5, weight: 8 },
+    { from: 4, to: 3, weight: 4 },
+    { from: 4, to: 5, weight: 5 },
+  ],
+};

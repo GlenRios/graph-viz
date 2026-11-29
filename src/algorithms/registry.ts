@@ -7,6 +7,7 @@ import {
   dagWeightedGraph,
   dijkstraGraph,
   floydWarshallGraph,
+  flowGraph,
   mstGraph,
   sampleGraph,
   sccGraph,
@@ -21,8 +22,11 @@ import { bridgeTreeTheory } from '../theory/bridgeTree';
 import { bridgesTheory } from '../theory/bridges';
 import { dagPathsTheory } from '../theory/dagPaths';
 import { dfsTheory } from '../theory/dfs';
+import { dinicTheory } from '../theory/dinic';
 import { dijkstraTheory } from '../theory/dijkstra';
+import { edmondsKarpTheory } from '../theory/edmondsKarp';
 import { floydWarshallTheory } from '../theory/floydWarshall';
+import { fordFulkersonTheory } from '../theory/fordFulkerson';
 import { kahnTheory } from '../theory/kahn';
 import { kosarajuTheory } from '../theory/kosaraju';
 import { kruskalTheory } from '../theory/kruskal';
@@ -42,6 +46,9 @@ import {
 import { dagPaths, dagPathsCode } from './dag/dagPaths';
 import { kahn, kahnCode } from './dag/kahn';
 import { topoDfs, topoDfsCode } from './dag/topoDfs';
+import { dinic, dinicCode } from './flow/dinic';
+import { edmondsKarp, edmondsKarpCode } from './flow/edmondsKarp';
+import { fordFulkerson, fordFulkersonCode } from './flow/fordFulkerson';
 import { bfs, bfsCode } from './graphs/bfs';
 import { dfs, dfsCode } from './graphs/dfs';
 import { kruskal, kruskalCode } from './mst/kruskal';
@@ -53,7 +60,7 @@ import { kosaraju, kosarajuCode } from './scc/kosaraju';
 import { tarjan, tarjanCode } from './scc/tarjan';
 import { twoSat, twoSatCode } from './scc/twoSat';
 
-export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'trees';
+export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'trees';
 
 export const categoryLabels: Record<Category, string> = {
   graphs: 'Grafos',
@@ -62,6 +69,7 @@ export const categoryLabels: Record<Category, string> = {
   connectivity: 'Conectividad (no dirigidos)',
   scc: 'Componentes fuertemente conexas',
   dag: 'Grafos acíclicos dirigidos (DAG)',
+  flow: 'Redes de flujo',
   trees: 'Árboles',
 };
 
@@ -492,6 +500,84 @@ export const algorithms: AlgorithmDef[] = [
       edges: {
         active: 'Arista que se examina',
         tree: 'Arista del árbol de caminos mínimos',
+      },
+    },
+  },
+  {
+    slug: 'ford-fulkerson',
+    category: 'flow',
+    name: 'Ford–Fulkerson',
+    description:
+      'Flujo máximo de s a t: mientras exista un camino de aumento en el grafo residual (aristas con capacidad sobrante, más las inversas que deshacen flujo), se envía por él su cuello de botella. Aquí el camino se busca con DFS. Cada arista muestra flujo/capacidad. Al final se marca el corte mínimo.',
+    complexity: 'O(f* · E), con f* el valor del flujo máximo',
+    code: fordFulkersonCode,
+    run: fordFulkerson,
+    graph: flowGraph,
+    start: 0,
+    theory: fordFulkersonTheory,
+    legend: {
+      nodes: {
+        default: 'Sin visitar',
+        frontier: 'En el camino actual (pila)',
+        current: 'Vértice actual',
+        visited: 'Visitado en esta búsqueda (al final: lado S del corte)',
+      },
+      edges: {
+        active: 'Arista residual que se examina o se actualiza',
+        tree: 'Arista del camino actual (al final: arista del corte mínimo)',
+        discarded: 'Arista saturada (f = c)',
+      },
+    },
+  },
+  {
+    slug: 'edmonds-karp',
+    category: 'flow',
+    name: 'Edmonds–Karp',
+    description:
+      'Ford–Fulkerson donde el camino de aumento se busca con BFS, así que siempre es uno con el menor número de aristas. Eso acota el número de aumentos por V·E sin depender de las capacidades. La etiqueta de cada vértice es su distancia en la BFS actual.',
+    complexity: 'O(V · E²)',
+    code: edmondsKarpCode,
+    run: edmondsKarp,
+    graph: flowGraph,
+    start: 0,
+    theory: edmondsKarpTheory,
+    legend: {
+      nodes: {
+        default: 'Sin descubrir',
+        frontier: 'En la cola (o en el camino de aumento)',
+        current: 'Vértice que se saca de la cola',
+        visited: 'Ya procesado (al final: lado S del corte)',
+      },
+      edges: {
+        active: 'Arista residual que se examina o se actualiza',
+        tree: 'Arista del árbol BFS o del camino de aumento (al final: arista del corte mínimo)',
+        discarded: 'Arista saturada (f = c)',
+      },
+    },
+  },
+  {
+    slug: 'dinic',
+    category: 'flow',
+    name: 'Dinic',
+    description:
+      'Flujo máximo por fases: una BFS asigna a cada vértice su nivel en el grafo residual y un DFS envía flujo solo por aristas que suben exactamente un nivel, hasta bloquear todos los caminos de ese tipo. Tras cada fase la distancia de s a t crece. La etiqueta de cada vértice es su nivel.',
+    complexity: 'O(V² · E)',
+    code: dinicCode,
+    run: dinic,
+    graph: flowGraph,
+    start: 0,
+    theory: dinicTheory,
+    legend: {
+      nodes: {
+        default: 'Sin nivel',
+        frontier: 'En la cola o en el camino actual',
+        current: 'Vértice actual',
+        visited: 'Con nivel (al final: lado S del corte)',
+      },
+      edges: {
+        active: 'Arista residual que se examina o se actualiza',
+        tree: 'Arista del camino actual (al final: arista del corte mínimo)',
+        discarded: 'Arista saturada (f = c)',
       },
     },
   },
