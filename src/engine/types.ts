@@ -21,6 +21,8 @@ export interface Graph {
    * literal 2i = x_i y 2i+1 = ¬x_i. Las aristas del grafo son sus implicaciones.
    */
   clauses?: [number, number][];
+  /** Solo redes de flujo: vértice sumidero (el origen es el `start` del algoritmo). */
+  sink?: number;
 }
 
 /** Estado visual de un nodo en un paso de la animación. */
@@ -59,6 +61,8 @@ export interface Step {
   structures: StructureSnapshot[];
   /** Texto pequeño sobre cada nodo (p. ej. su distancia provisional). */
   nodeLabels?: Record<number, string>;
+  /** Texto de cada arista en lugar de su peso (p. ej. "f/c" en flujos); clave como en edgeStates. */
+  edgeLabels?: Record<string, string>;
   table?: TableSnapshot;
   /**
    * Grafo alterno que se dibuja en este paso en lugar del original (p. ej. el

@@ -115,7 +115,7 @@ export function GraphCanvas({ graph: baseGraph, step }: GraphCanvasProps) {
             {graph.directed && (
               <polygon points={arrow} style={{ fill: visual.stroke, transition: TRANSITION }} />
             )}
-            {e.weight !== undefined && (
+            {(step?.edgeLabels?.[key] ?? e.weight) !== undefined && (
               <text
                 x={labelX}
                 y={labelY}
@@ -124,7 +124,7 @@ export function GraphCanvas({ graph: baseGraph, step }: GraphCanvasProps) {
                 fontSize={14}
                 style={{ fill: 'var(--text-muted)', ...HALO }}
               >
-                {e.weight}
+                {step?.edgeLabels?.[key] ?? e.weight}
               </text>
             )}
           </g>
