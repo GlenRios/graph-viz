@@ -345,3 +345,105 @@ export const flowGraph: Graph = {
     { from: 4, to: 5, weight: 5 },
   ],
 };
+
+/** Octógono con tres cuerdas; sus vértices pares e impares forman los dos lados (0-1-…-7-0, 0-3, 2-5 y 4-7 unen un par con un impar). */
+const ringNodes = Array.from({ length: 8 }, (_, i) => ({
+  id: i,
+  x: Math.round(300 + 150 * Math.cos(((i * 45 - 90) * Math.PI) / 180)),
+  y: Math.round(200 + 150 * Math.sin(((i * 45 - 90) * Math.PI) / 180)),
+}));
+const ringEdges = [
+  { from: 0, to: 1 },
+  { from: 1, to: 2 },
+  { from: 2, to: 3 },
+  { from: 3, to: 4 },
+  { from: 4, to: 5 },
+  { from: 5, to: 6 },
+  { from: 6, to: 7 },
+  { from: 0, to: 7 },
+  { from: 0, to: 3 },
+  { from: 2, to: 5 },
+  { from: 4, to: 7 },
+];
+
+/** Grafo bipartito disfrazado: los lados son los vértices pares e impares. */
+export const bipartiteGraph: Graph = { directed: false, nodes: ringNodes, edges: ringEdges };
+
+/** El mismo grafo con la arista 2-4 añadida, que cierra el ciclo impar 2 → 1 → 0 → 3 → 4 → 2. */
+export const nonBipartiteGraph: Graph = {
+  directed: false,
+  nodes: ringNodes,
+  edges: [...ringEdges, { from: 2, to: 4 }],
+};
+
+/** Grafo bipartito de 6 + 6 vértices para Kuhn y Hopcroft–Karp. Su emparejamiento máximo tiene 5 aristas. */
+function bipartiteMatching(adj: number[][]): Graph {
+  const n = adj.length;
+  const y = (i: number) => 50 + i * 60;
+  return {
+    directed: false,
+    leftCount: n,
+    nodes: [
+      ...adj.map((_, i) => ({ id: i, x: 150, y: y(i), label: `u${i + 1}` })),
+      ...adj.map((_, j) => ({ id: n + j, x: 450, y: y(j), label: `v${j + 1}` })),
+    ],
+    edges: adj.flatMap((list, u) => list.map((j) => ({ from: u, to: n + j }))),
+  };
+}
+
+export const matchingGraph: Graph = bipartiteMatching([
+  [0, 3, 4, 5],
+  [1, 3],
+  [0, 1],
+  [0],
+  [5],
+  [0],
+]);
+
+/** Matriz de costos 4×4 (filas = trabajadores, columnas = tareas) para el algoritmo húngaro. Costo mínimo: 9. */
+const costs = [
+  [5, 8, 8, 1],
+  [7, 1, 3, 6],
+  [4, 5, 9, 4],
+  [3, 1, 5, 4],
+];
+export const assignmentGraph: Graph = {
+  directed: false,
+  leftCount: 4,
+  nodes: [
+    ...costs.map((_, i) => ({ id: i, x: 150, y: 50 + i * 100, label: `f${i + 1}` })),
+    ...costs.map((_, j) => ({ id: 4 + j, x: 450, y: 50 + j * 100, label: `c${j + 1}` })),
+  ],
+  edges: costs.flatMap((row, i) => row.map((w, j) => ({ from: i, to: 4 + j, weight: w }))),
+};
+
+/**
+ * Emparejamiento estable: 4 proponentes (p1-p4) y 4 receptores (r1-r4). Los
+ * proponentes tienen id 0-3 y los receptores 4-7; las listas van de más a menos preferido.
+ * Hay dos emparejamientos estables: el de los proponentes (el que calcula el algoritmo) y otro.
+ */
+const proposerPrefs = [
+  [1, 2, 0, 3],
+  [0, 3, 1, 2],
+  [1, 0, 3, 2],
+  [1, 0, 2, 3],
+];
+const receiverPrefs = [
+  [0, 3, 2, 1],
+  [1, 0, 2, 3],
+  [2, 3, 0, 1],
+  [2, 1, 0, 3],
+];
+export const stableGraph: Graph = {
+  directed: false,
+  leftCount: 4,
+  nodes: [
+    ...proposerPrefs.map((_, i) => ({ id: i, x: 150, y: 60 + i * 93, label: `p${i + 1}` })),
+    ...receiverPrefs.map((_, j) => ({ id: 4 + j, x: 450, y: 60 + j * 93, label: `r${j + 1}` })),
+  ],
+  edges: [],
+  prefs: {
+    ...Object.fromEntries(proposerPrefs.map((list, p) => [p, list.map((r) => 4 + r)])),
+    ...Object.fromEntries(receiverPrefs.map((list, r) => [4 + r, list])),
+  },
+};

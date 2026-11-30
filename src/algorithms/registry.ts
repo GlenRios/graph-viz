@@ -2,22 +2,32 @@ import type { Algorithm, Graph, LegendConfig } from '../engine/types';
 import {
   bellmanFordGraph,
   connectivityGraph,
+  assignmentGraph,
+  bipartiteGraph,
   cyclicGraph,
   dagGraph,
   dagWeightedGraph,
   dijkstraGraph,
   floydWarshallGraph,
   flowGraph,
+  matchingGraph,
   mstGraph,
+  nonBipartiteGraph,
   sampleGraph,
   sccGraph,
+  stableGraph,
   twoSatSatGraph,
   twoSatUnsatGraph,
 } from '../data/sampleGraphs';
 import { formulaText } from '../engine/graphUtils';
 import { articulationTheory } from '../theory/articulation';
+import { bipartiteCheckTheory } from '../theory/bipartiteCheck';
 import { bellmanFordTheory } from '../theory/bellmanFord';
 import { bfsTheory } from '../theory/bfs';
+import { galeShapleyTheory } from '../theory/galeShapley';
+import { hopcroftKarpTheory } from '../theory/hopcroftKarp';
+import { hungarianTheory } from '../theory/hungarian';
+import { kuhnTheory } from '../theory/kuhn';
 import { bridgeTreeTheory } from '../theory/bridgeTree';
 import { bridgesTheory } from '../theory/bridges';
 import { dagPathsTheory } from '../theory/dagPaths';
@@ -46,6 +56,11 @@ import {
 import { dagPaths, dagPathsCode } from './dag/dagPaths';
 import { kahn, kahnCode } from './dag/kahn';
 import { topoDfs, topoDfsCode } from './dag/topoDfs';
+import { bipartiteCheck, bipartiteCheckCode } from './bipartite/bipartiteCheck';
+import { galeShapley, galeShapleyCode } from './bipartite/galeShapley';
+import { hopcroftKarp, hopcroftKarpCode } from './bipartite/hopcroftKarp';
+import { hungarian, hungarianCode } from './bipartite/hungarian';
+import { kuhn, kuhnCode } from './bipartite/kuhn';
 import { dinic, dinicCode } from './flow/dinic';
 import { edmondsKarp, edmondsKarpCode } from './flow/edmondsKarp';
 import { fordFulkerson, fordFulkersonCode } from './flow/fordFulkerson';
@@ -60,7 +75,7 @@ import { kosaraju, kosarajuCode } from './scc/kosaraju';
 import { tarjan, tarjanCode } from './scc/tarjan';
 import { twoSat, twoSatCode } from './scc/twoSat';
 
-export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'trees';
+export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'bipartite' | 'trees';
 
 export const categoryLabels: Record<Category, string> = {
   graphs: 'Grafos',
@@ -70,6 +85,7 @@ export const categoryLabels: Record<Category, string> = {
   scc: 'Componentes fuertemente conexas',
   dag: 'Grafos acíclicos dirigidos (DAG)',
   flow: 'Redes de flujo',
+  bipartite: 'Grafos bipartitos y emparejamientos',
   trees: 'Árboles',
 };
 
@@ -578,6 +594,141 @@ export const algorithms: AlgorithmDef[] = [
         active: 'Arista residual que se examina o se actualiza',
         tree: 'Arista del camino actual (al final: arista del corte mínimo)',
         discarded: 'Arista saturada (f = c)',
+      },
+    },
+  },
+  {
+    slug: 'bipartite-check',
+    category: 'bipartite',
+    name: 'Comprobar si un grafo es bipartito',
+    description:
+      'Colorea con dos colores mediante BFS: cada vértice recibe el color contrario al de su padre. Si ninguna arista une dos vértices del mismo color, el grafo es bipartito y los colores son los dos lados. Si hay una, los árboles BFS de sus extremos y esa arista cierran un ciclo de longitud impar, que se muestra: es la prueba de que el grafo no es bipartito.',
+    complexity: 'O(V + E)',
+    code: bipartiteCheckCode,
+    run: bipartiteCheck,
+    graph: bipartiteGraph,
+    start: 0,
+    theory: bipartiteCheckTheory,
+    examples: [
+      { label: 'Bipartito', graph: bipartiteGraph, start: 0 },
+      { label: 'No bipartito', graph: nonBipartiteGraph, start: 0 },
+    ],
+    legend: {
+      nodes: {
+        default: 'Sin color',
+        visited: 'Color 0',
+        alt: 'Color 1',
+        current: 'Vértice que se saca de la cola',
+        discarded: 'Vértice del ciclo impar',
+      },
+      edges: {
+        active: 'Arista que se examina',
+        tree: 'Arista del árbol BFS',
+        discarded: 'Arista del ciclo impar',
+      },
+    },
+  },
+  {
+    slug: 'kuhn',
+    category: 'bipartite',
+    name: 'Emparejamiento máximo (Kuhn)',
+    description:
+      'Para cada vértice izquierdo busca con DFS un camino de aumento: alterna aristas libres y aristas del emparejamiento hasta llegar a un vértice derecho libre. Si lo encuentra, invierte el camino y el emparejamiento crece en uno. Al final se muestran, como pasos que no son código, la cobertura mínima de König y, si el emparejamiento no cubre el lado izquierdo, el violador de Hall.',
+    complexity: 'O(V · E)',
+    code: kuhnCode,
+    run: kuhn,
+    graph: matchingGraph,
+    start: 0,
+    theory: kuhnTheory,
+    legend: {
+      nodes: {
+        default: 'Sin visitar',
+        frontier: 'Izquierdo en la pila de la recursión',
+        current: 'Izquierdo que se explora',
+        visited: 'Derecho ya probado en esta búsqueda (al final: en Z)',
+        alt: 'Vértice de la cobertura mínima de König',
+      },
+      edges: {
+        active: 'Arista que se examina o del camino de aumento actual',
+        tree: 'Arista del emparejamiento',
+      },
+    },
+  },
+  {
+    slug: 'hopcroft-karp',
+    category: 'bipartite',
+    name: 'Emparejamiento máximo (Hopcroft–Karp)',
+    description:
+      'Busca por fases: una BFS da a cada vértice izquierdo su capa (la etiqueta) y un DFS encuentra varios caminos de aumento de longitud mínima a la vez, disjuntos entre sí. Tras cada fase el camino de aumento más corto es más largo, y eso acota el número de fases por O(√V). Termina con la cobertura de König y el violador de Hall.',
+    complexity: 'O(E · √V)',
+    code: hopcroftKarpCode,
+    run: hopcroftKarp,
+    graph: matchingGraph,
+    start: 0,
+    theory: hopcroftKarpTheory,
+    legend: {
+      nodes: {
+        default: 'Sin capa',
+        frontier: 'En la cola o en la pila del DFS',
+        current: 'Izquierdo que se explora',
+        visited: 'Con capa (la etiqueta); al final: en Z',
+        alt: 'Derecho libre alcanzado por la BFS; al final: cobertura de König',
+      },
+      edges: {
+        active: 'Arista que se examina o del camino de aumento actual',
+        tree: 'Arista del emparejamiento',
+      },
+    },
+  },
+  {
+    slug: 'hungarian',
+    category: 'bipartite',
+    name: 'Húngaro (problema de asignación)',
+    description:
+      'Asigna a cada fila una columna distinta con costo total mínimo. Mantiene potenciales u (filas) y v (columnas) con u[i] + v[j] ≤ a[i][j] y solo dibuja las aristas ajustadas (igualdad). Cada fila busca un camino de aumento entre ellas y, si no lo hay, modifica los potenciales por la holgura mínima δ. El costo mínimo es −v[0] y coincide con Σu + Σv.',
+    complexity: 'O(n² · m)',
+    code: hungarianCode,
+    run: hungarian,
+    graph: assignmentGraph,
+    start: 0,
+    theory: hungarianTheory,
+    legend: {
+      nodes: {
+        default: 'Fuera del árbol alternante',
+        current: 'Fila que se inserta',
+        visited: 'En el árbol alternante',
+        frontier: 'Columna con la menor holgura (j1)',
+      },
+      edges: {
+        default: 'Arista ajustada (a = u + v), etiqueta = costo',
+        tree: 'Arista asignada',
+      },
+    },
+  },
+  {
+    slug: 'gale-shapley',
+    category: 'bipartite',
+    name: 'Emparejamiento estable (Gale–Shapley)',
+    description:
+      'Cada proponente se declara, por orden de preferencia, al mejor receptor al que aún no se ha declarado. Cada receptor se queda con la mejor propuesta recibida y rechaza las demás. El resultado es estable (ningún par prefiere estar junto antes que con su pareja) y es el mejor posible para quienes proponen. El dibujo solo contiene las propuestas ya hechas.',
+    complexity: 'O(n²)',
+    code: galeShapleyCode,
+    run: galeShapley,
+    graph: stableGraph,
+    start: 0,
+    theory: galeShapleyTheory,
+    legend: {
+      nodes: {
+        default: 'Receptor sin compromiso',
+        frontier: 'Proponente libre (en la cola)',
+        current: 'Proponente que se declara',
+        visited: 'Proponente comprometido',
+        alt: 'Receptor comprometido',
+      },
+      edges: {
+        active: 'Propuesta que se hace ahora',
+        tree: 'Compromiso actual',
+        discarded: 'Propuesta rechazada o compromiso roto',
       },
     },
   },
