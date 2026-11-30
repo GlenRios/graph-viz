@@ -49,6 +49,13 @@ export const nodeVisuals: Record<NodeState, NodeVisual> = {
     strokeWidth: 2,
     text: 'var(--on-state)',
   },
+  /** Segundo color de relleno (p. ej. el otro lado de una bipartición). */
+  alt: {
+    fill: 'var(--state-alt)',
+    stroke: 'var(--state-alt)',
+    strokeWidth: 2,
+    text: 'var(--on-state)',
+  },
 };
 
 export const edgeVisuals: Record<EdgeState, EdgeVisual> = {
@@ -64,6 +71,7 @@ export const NODE_LEGEND_ORDER: NodeState[] = [
   'frontier',
   'current',
   'visited',
+  'alt',
   'discarded',
 ];
 export const EDGE_LEGEND_ORDER: EdgeState[] = ['default', 'active', 'tree', 'discarded'];

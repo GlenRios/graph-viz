@@ -14,6 +14,7 @@
   --state-frontier: #5ec8ff;
   --state-tree: #7c8cff;
   --state-discarded: #f2677a;
+  --state-alt: #c084fc;
   --on-state: #0f1220; /* texto sobre nodos rellenos */
 }
 
@@ -32,6 +33,7 @@
   --state-frontier: #1c8fd1;
   --state-tree: #3b5bdb;
   --state-discarded: #d6455d;
+  --state-alt: #9a4fd6;
   --on-state: #ffffff;
 }
 

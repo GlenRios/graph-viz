@@ -23,10 +23,17 @@ export interface Graph {
   clauses?: [number, number][];
   /** Solo redes de flujo: vértice sumidero (el origen es el `start` del algoritmo). */
   sink?: number;
+  /**
+   * Solo Gale–Shapley: lista de preferencias de cada vértice (ids del otro lado,
+   * de más a menos preferido), indexada por el id del vértice.
+   */
+  prefs?: Record<number, number[]>;
+  /** Solo grafos bipartitos de emparejamiento: los ids menores que este valor son el lado izquierdo. */
+  leftCount?: number;
 }
 
 /** Estado visual de un nodo en un paso de la animación. */
-export type NodeState = 'default' | 'current' | 'visited' | 'frontier' | 'discarded';
+export type NodeState = 'default' | 'current' | 'visited' | 'frontier' | 'discarded' | 'alt';
 
 /** Estado visual de una arista en un paso de la animación. */
 export type EdgeState = 'default' | 'active' | 'tree' | 'discarded';
