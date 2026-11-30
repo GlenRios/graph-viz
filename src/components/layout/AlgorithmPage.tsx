@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { motivations } from '../../algorithms/motivation';
 import { findAlgorithm } from '../../algorithms/registry';
 import type { AlgorithmDef, Example } from '../../algorithms/registry';
 import { runAlgorithm } from '../../engine/runner';
@@ -34,6 +35,7 @@ function AlgorithmView({ def }: { def: AlgorithmDef }) {
     [def, example.graph, example.start],
   );
   const index = usePlayerStore((s) => s.index);
+  const motivation = motivations[def.slug];
 
   useEffect(() => {
     usePlayerStore.getState().load(steps);
@@ -51,6 +53,23 @@ function AlgorithmView({ def }: { def: AlgorithmDef }) {
           Complejidad: <code>{def.complexity}</code>
         </p>
       </header>
+
+      {motivation && (
+        <section className="panel motivation" aria-labelledby="motivation-title">
+          <h2 id="motivation-title">Por qué surge y qué problema resuelve</h2>
+          <p>
+            <strong>El problema.</strong> {motivation.problem}
+          </p>
+          <p>
+            <strong>Un caso real.</strong> {motivation.example}
+          </p>
+          {motivation.history && (
+            <p>
+              <strong>Historia.</strong> {motivation.history}
+            </p>
+          )}
+        </section>
+      )}
 
       {def.examples && def.examples.length > 1 && (
         <div className="example-picker" role="group" aria-label="Ejemplo">

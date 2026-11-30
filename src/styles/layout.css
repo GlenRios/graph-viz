@@ -281,3 +281,19 @@
 .theory-panel {
   margin-top: 1rem;
 }
+
+/* ===== Motivación del algoritmo ===== */
+.motivation {
+  margin-top: 1rem;
+}
+
+.motivation h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.motivation p {
+  margin: 0.4rem 0;
+  max-width: 75ch;
+  line-height: 1.55;
+}
