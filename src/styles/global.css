@@ -15,6 +15,9 @@
   --state-tree: #7c8cff;
   --state-discarded: #f2677a;
   --state-alt: #c084fc;
+  --state-red: #e5384f; /* árboles rojinegros */
+  --state-black: #05060c;
+  --state-black-edge: #9aa3c2;
   --on-state: #0f1220; /* texto sobre nodos rellenos */
 }
 
@@ -34,6 +37,9 @@
   --state-tree: #3b5bdb;
   --state-discarded: #d6455d;
   --state-alt: #9a4fd6;
+  --state-red: #d6213a; /* árboles rojinegros */
+  --state-black: #1b1e2b;
+  --state-black-edge: #1b1e2b;
   --on-state: #ffffff;
 }
 

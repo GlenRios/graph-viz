@@ -56,7 +56,24 @@ export const nodeVisuals: Record<NodeState, NodeVisual> = {
     strokeWidth: 2,
     text: 'var(--on-state)',
   },
+  /** Nodo rojo de un árbol rojinegro. */
+  red: {
+    fill: 'var(--state-red)',
+    stroke: 'var(--state-red)',
+    strokeWidth: 2,
+    text: '#ffffff',
+  },
+  /** Nodo negro de un árbol rojinegro. */
+  black: {
+    fill: 'var(--state-black)',
+    stroke: 'var(--state-black-edge)',
+    strokeWidth: 2,
+    text: '#ffffff',
+  },
 };
+
+/** Color del anillo con el que se señalan los nodos de `Step.focus`. */
+export const FOCUS_RING = 'var(--state-current)';
 
 export const edgeVisuals: Record<EdgeState, EdgeVisual> = {
   default: { stroke: 'var(--text-muted)', strokeWidth: 2 },
@@ -72,6 +89,8 @@ export const NODE_LEGEND_ORDER: NodeState[] = [
   'current',
   'visited',
   'alt',
+  'red',
+  'black',
   'discarded',
 ];
 export const EDGE_LEGEND_ORDER: EdgeState[] = ['default', 'active', 'tree', 'discarded'];

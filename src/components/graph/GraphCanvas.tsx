@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { Graph, GraphNode, Step } from '../../engine/types';
 import { edgeKey } from '../../engine/graphUtils';
-import { edgeVisuals, nodeVisuals } from './visuals';
+import { FOCUS_RING, edgeVisuals, nodeVisuals } from './visuals';
 
 const NODE_RADIUS = 20;
 const ARROW_SIZE = 10;
@@ -135,14 +135,15 @@ export function GraphCanvas({ graph: baseGraph, step }: GraphCanvasProps) {
         const visual = nodeVisuals[step?.nodeStates[n.id] ?? 'default'];
         const label = step?.nodeLabels?.[n.id];
         const angle = labelAngles.get(n.id) ?? -Math.PI / 2;
+        const ring = visual.ring ?? (step?.focus?.includes(n.id) ? FOCUS_RING : undefined);
         return (
           <g key={n.id}>
-            {visual.ring && (
+            {ring && (
               <circle
                 cx={n.x}
                 cy={n.y}
                 r={NODE_RADIUS + 7}
-                style={{ fill: 'none', stroke: visual.ring, strokeWidth: 3 }}
+                style={{ fill: 'none', stroke: ring, strokeWidth: 3 }}
               />
             )}
             <circle

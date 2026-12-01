@@ -30,10 +30,28 @@ export interface Graph {
   prefs?: Record<number, number[]>;
   /** Solo grafos bipartitos de emparejamiento: los ids menores que este valor son el lado izquierdo. */
   leftCount?: number;
+  /** Solo árboles de búsqueda: la secuencia de operaciones que se aplican, empezando con el árbol vacío. */
+  ops?: TreeOp[];
+}
+
+/** Una operación sobre un árbol de búsqueda; `priority` solo la usa el treap al insertar. */
+export interface TreeOp {
+  kind: 'insert' | 'search' | 'delete';
+  key: number;
+  priority?: number;
 }
 
 /** Estado visual de un nodo en un paso de la animación. */
-export type NodeState = 'default' | 'current' | 'visited' | 'frontier' | 'discarded' | 'alt';
+export type NodeState =
+  | 'default'
+  | 'current'
+  | 'visited'
+  | 'frontier'
+  | 'discarded'
+  | 'alt'
+  /** Solo árboles rojinegros: nodo rojo y nodo negro. */
+  | 'red'
+  | 'black';
 
 /** Estado visual de una arista en un paso de la animación. */
 export type EdgeState = 'default' | 'active' | 'tree' | 'discarded';
@@ -71,6 +89,8 @@ export interface Step {
   /** Texto de cada arista en lugar de su peso (p. ej. "f/c" en flujos); clave como en edgeStates. */
   edgeLabels?: Record<string, string>;
   table?: TableSnapshot;
+  /** Nodos que se señalan con un anillo además de su estado (p. ej. el nodo z de un árbol rojinegro). */
+  focus?: number[];
   /**
    * Grafo alterno que se dibuja en este paso en lugar del original (p. ej. el
    * grafo transpuesto o el grafo de componentes). Los estados y etiquetas del
