@@ -196,4 +196,44 @@ export const motivations: Record<string, Motivation> = {
     history:
       'David Gale y Lloyd Shapley lo publicaron en 1962 en «College Admissions and the Stability of Marriage», en American Mathematical Monthly. Alvin Roth mostró que el algoritmo del programa estadounidense de asignación de residentes médicos (NRMP) estaba muy relacionado con el suyo, y Shapley y Roth recibieron el Nobel de Economía en 2012.',
   },
+  bst: {
+    problem:
+      'Mantener un conjunto de claves ordenado y poder buscar, insertar y borrar sin reordenarlo entero cada vez. Cada nodo reparte lo que queda: lo menor a su izquierda y lo mayor a su derecha, de modo que cada comparación descarta un subárbol completo. El coste es la altura del árbol, y esa altura depende del orden en que llegan las claves.',
+    example:
+      'Un diccionario que debe poder recorrerse en orden alfabético además de consultarse por palabra, o un índice de números de socio que crece con altas y bajas.',
+    history:
+      'Varios investigadores lo descubrieron de forma independiente hacia 1960, entre ellos P. F. Windley, A. D. Booth, A. J. T. Colin y T. N. Hibbard. Hibbard fue el primero en proponer el borrado que sustituye el nodo por su sucesor, que es el que se anima aquí.',
+  },
+  avl: {
+    problem:
+      'Que un árbol de búsqueda no degenere nunca en una lista. Si en cada nodo las alturas de sus dos subárboles difieren como mucho en 1, la altura total queda por debajo de 1,44·log₂(n+1), y cada inserción o borrado se repara con rotaciones locales.',
+    example:
+      'Hasta la versión 2.4.9 del núcleo de Linux, las áreas de memoria virtual de cada proceso (vm_area_struct) se guardaban en un árbol AVL; la 2.4.10 lo sustituyó por un árbol rojinegro.',
+    history:
+      'Georgy Adelson-Velsky y Evgenii Landis lo publicaron en 1962 en «An algorithm for the organization of information» (Soviet Mathematics Doklady 3, pp. 1259–1262). Es el primer árbol de búsqueda autoequilibrado.',
+  },
+  'red-black': {
+    problem:
+      'Obtener la misma garantía logarítmica que un AVL pero con un equilibrio más laxo que cueste menos de mantener: basta que ningún camino de la raíz a una hoja sea más del doble de largo que otro, y eso se consigue con un bit de color por nodo. A cambio, la búsqueda puede ser algo más lenta, y las inserciones y los borrados hacen como mucho 2 y 3 rotaciones.',
+    example:
+      'La documentación del núcleo de Linux cita los árboles rojinegros para las áreas de memoria virtual, los descriptores de epoll, las claves criptográficas y los paquetes del planificador HTB. Y en libstdc++, la biblioteca estándar de C++ de GCC, std::set y std::map están construidos sobre una clase de árbol rojinegro.',
+    history:
+      'Rudolf Bayer los introdujo en 1972 con el nombre de «árboles B binarios simétricos». Leonidas Guibas y Robert Sedgewick los reformularon en 1978 con colores, y de ahí su nombre.',
+  },
+  splay: {
+    problem:
+      'Un árbol de búsqueda que no guarda ninguna información de equilibrio, ni alturas ni colores. Cada vez que se accede a un nodo, se le sube a la raíz con rotaciones en parejas. Una operación aislada puede costar O(n), pero cualquier secuencia de m operaciones cuesta O(m log n), y los nodos que se usan a menudo quedan cerca de la raíz.',
+    example:
+      'La biblioteca libiberty, que se distribuye con el código de GCC y de binutils-gdb, incluye una implementación de árbol splay. Ben Pfaff comparó en 2004 árboles AVL, rojinegros y splay en software de sistema, y concluyó que cuál conviene depende de si las claves llegan en orden aleatorio o ya ordenadas.',
+    history:
+      'Daniel Sleator y Robert Tarjan los presentaron en 1985 en «Self-adjusting binary search trees» (Journal of the ACM 32, pp. 652–686).',
+  },
+  treap: {
+    problem:
+      'Equilibrar un árbol de búsqueda con azar en lugar de con reglas de equilibrio. Cada clave recibe una prioridad aleatoria, y el árbol tiene la forma que tendría un BST construido insertando las claves por orden decreciente de prioridad. Como el orden aleatorio no depende del de llegada, la altura esperada es logarítmica aunque las claves lleguen ya ordenadas.',
+    example:
+      'Un servicio que recibe claves en el orden en que llegan, por ejemplo ya ordenadas, y no puede permitirse que su árbol degenere. Además el código es corto: la inserción de esta página son 11 líneas, y el borrado, 20.',
+    history:
+      'Cecilia Aragon y Raimund Seidel lo describieron en 1989 (la versión completa es «Randomized search trees», Algorithmica 16, 1996). Jean Vuillemin ya había definido en 1980 los árboles cartesianos, la misma estructura con prioridades no aleatorias.',
+  },
 };

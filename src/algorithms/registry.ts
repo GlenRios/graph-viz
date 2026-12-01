@@ -19,8 +19,11 @@ import {
   twoSatSatGraph,
   twoSatUnsatGraph,
 } from '../data/sampleGraphs';
+import { avlExamples, bstExamples, rbtExamples, splayExamples, treapExamples } from '../data/treeExamples';
 import { formulaText } from '../engine/graphUtils';
 import { articulationTheory } from '../theory/articulation';
+import { avlTheory } from '../theory/avl';
+import { bstTheory } from '../theory/bst';
 import { bipartiteCheckTheory } from '../theory/bipartiteCheck';
 import { bellmanFordTheory } from '../theory/bellmanFord';
 import { bfsTheory } from '../theory/bfs';
@@ -41,8 +44,11 @@ import { kahnTheory } from '../theory/kahn';
 import { kosarajuTheory } from '../theory/kosaraju';
 import { kruskalTheory } from '../theory/kruskal';
 import { primTheory } from '../theory/prim';
+import { redBlackTheory } from '../theory/redBlack';
+import { splayTheory } from '../theory/splay';
 import { tarjanTheory } from '../theory/tarjan';
 import { topoDfsTheory } from '../theory/topoDfs';
+import { treapTheory } from '../theory/treap';
 import { twoSatTheory } from '../theory/twoSat';
 import type { Theory } from '../theory/types';
 import {
@@ -56,6 +62,11 @@ import {
 import { dagPaths, dagPathsCode } from './dag/dagPaths';
 import { kahn, kahnCode } from './dag/kahn';
 import { topoDfs, topoDfsCode } from './dag/topoDfs';
+import { avl, avlCode } from './bst/avl';
+import { bst, bstCode } from './bst/bst';
+import { rbt, rbtCode } from './bst/rbt';
+import { splayCode, splayTree } from './bst/splay';
+import { treap, treapCode } from './bst/treap';
 import { bipartiteCheck, bipartiteCheckCode } from './bipartite/bipartiteCheck';
 import { galeShapley, galeShapleyCode } from './bipartite/galeShapley';
 import { hopcroftKarp, hopcroftKarpCode } from './bipartite/hopcroftKarp';
@@ -75,7 +86,7 @@ import { kosaraju, kosarajuCode } from './scc/kosaraju';
 import { tarjan, tarjanCode } from './scc/tarjan';
 import { twoSat, twoSatCode } from './scc/twoSat';
 
-export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'bipartite' | 'trees';
+export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'bipartite' | 'bst' | 'trees';
 
 export const categoryLabels: Record<Category, string> = {
   graphs: 'Grafos',
@@ -86,6 +97,7 @@ export const categoryLabels: Record<Category, string> = {
   dag: 'Grafos acíclicos dirigidos (DAG)',
   flow: 'Redes de flujo',
   bipartite: 'Grafos bipartitos y emparejamientos',
+  bst: 'Árboles binarios y de búsqueda',
   trees: 'Árboles',
 };
 
@@ -731,6 +743,134 @@ export const algorithms: AlgorithmDef[] = [
         discarded: 'Propuesta rechazada o compromiso roto',
       },
     },
+  },
+  {
+    slug: 'bst',
+    category: 'bst',
+    name: 'Árbol binario de búsqueda (BST)',
+    description:
+      'Cada nodo guarda una clave; las menores van a su izquierda y las mayores a su derecha. Buscar, insertar y borrar bajan por un único camino, así que cuestan la altura del árbol. Al borrar un nodo con dos hijos, se copia en él la clave de su sucesor y se borra el sucesor. Sin equilibrado, el orden de llegada decide la forma: con claves ya ordenadas el árbol es una lista.',
+    complexity: 'O(h) por operación',
+    code: bstCode,
+    run: bst,
+    graph: bstExamples[0].graph,
+    start: 0,
+    theory: bstTheory,
+    legend: {
+      nodes: {
+        current: 'Nodo que se compara',
+        frontier: 'Antecesor en la bajada (llamada pendiente)',
+        visited: 'Nodo insertado o encontrado',
+        discarded: 'Nodo que se borra',
+        alt: 'Hijo que lo sustituye, o sucesor',
+      },
+      edges: {
+        active: 'Camino recorrido desde la raíz',
+      },
+    },
+    examples: bstExamples,
+  },
+  {
+    slug: 'avl',
+    category: 'bst',
+    name: 'Árbol AVL',
+    description:
+      'Un BST en el que, en cada nodo, las alturas de los dos subárboles difieren como mucho en 1. El número sobre cada nodo es su altura. Al volver de cada llamada se recalcula la altura y, si la diferencia llega a 2, una rotación simple o doble (casos LL, LR, RR, RL) restaura el equilibrio. La altura es como mucho 1,44·log₂(n+1).',
+    complexity: 'O(log n) por operación',
+    code: avlCode,
+    run: avl,
+    graph: avlExamples[0].graph,
+    start: 0,
+    theory: avlTheory,
+    legend: {
+      nodes: {
+        current: 'Nodo que se examina',
+        frontier: 'Antecesor en la bajada (llamada pendiente)',
+        visited: 'Nodo insertado o encontrado',
+        discarded: 'Nodo desequilibrado, o que baja en una rotación',
+        alt: 'Nodo que sube en una rotación, o sucesor',
+      },
+      edges: {
+        active: 'Camino recorrido desde la raíz',
+      },
+    },
+    examples: avlExamples,
+  },
+  {
+    slug: 'red-black',
+    category: 'bst',
+    name: 'Árbol rojinegro (red-black)',
+    description:
+      'Un BST con nodos rojos y negros: la raíz es negra, un rojo no tiene hijos rojos y todos los caminos de un nodo a sus hojas tienen el mismo número de negros. Así ningún camino es más del doble de largo que otro. Esta es la versión de CLRS, con centinela NIL. Tras insertar o borrar, se repara subiendo hacia la raíz con recoloreos y a lo sumo 2 rotaciones (inserción) o 3 (borrado). El anillo marca el nodo que se está reparando.',
+    complexity: 'O(log n) por operación',
+    code: rbtCode,
+    run: rbt,
+    graph: rbtExamples[0].graph,
+    start: 0,
+    theory: redBlackTheory,
+    legend: {
+      nodes: {
+        red: 'Nodo rojo',
+        black: 'Nodo negro',
+        frontier: 'NIL dibujado a trazos, o nodo aún sin enlazar',
+      },
+      edges: {
+        active: 'Camino recorrido desde la raíz',
+      },
+    },
+    examples: rbtExamples,
+  },
+  {
+    slug: 'splay',
+    category: 'bst',
+    name: 'Árbol splay',
+    description:
+      'Un BST sin información de equilibrio. Tras cada acceso, el nodo x sube a la raíz con rotaciones en parejas: zig (una), zig-zig (y sobre z, luego x sobre y) o zig-zag (x sobre y, luego x sobre z). Una operación aislada puede costar O(n), pero m operaciones cuestan O(m log n), y los nodos recientes quedan cerca de la raíz.',
+    complexity: 'O(log n) amortizado por operación',
+    code: splayCode,
+    run: splayTree,
+    graph: splayExamples[0].graph,
+    start: 0,
+    theory: splayTheory,
+    legend: {
+      nodes: {
+        current: 'Nodo x que sube',
+        frontier: 'Padre y de x, o antecesor en la bajada',
+        visited: 'Nodo insertado o encontrado',
+        discarded: 'Nodo que se borra',
+        alt: 'Abuelo z de x',
+      },
+      edges: {
+        active: 'Camino recorrido desde la raíz',
+      },
+    },
+    examples: splayExamples,
+  },
+  {
+    slug: 'treap',
+    category: 'bst',
+    name: 'Treap',
+    description:
+      'Un BST por clave y un montículo máximo por prioridad. El número sobre cada nodo es su prioridad, aleatoria. Con prioridades distintas, el treap de un conjunto es único: es el BST que resulta de insertar las claves por orden decreciente de prioridad. La inserción rota hacia arriba al nodo cuya prioridad supera a la de su padre, y el borrado rota el nodo hacia abajo, con el hijo de mayor prioridad, hasta que tenga a lo sumo un hijo. Altura esperada O(log n).',
+    complexity: 'O(log n) esperado por operación',
+    code: treapCode,
+    run: treap,
+    graph: treapExamples[0].graph,
+    start: 0,
+    theory: treapTheory,
+    legend: {
+      nodes: {
+        current: 'Nodo que se examina',
+        frontier: 'Antecesor en la bajada (llamada pendiente)',
+        visited: 'Nodo insertado o encontrado',
+        discarded: 'Nodo que se borra, o que baja en una rotación',
+        alt: 'Nodo que sube en una rotación',
+      },
+      edges: {
+        active: 'Camino recorrido desde la raíz',
+      },
+    },
+    examples: treapExamples,
   },
 ];
 
