@@ -32,6 +32,30 @@ export interface Graph {
   leftCount?: number;
   /** Solo árboles de búsqueda: la secuencia de operaciones que se aplican, empezando con el árbol vacío. */
   ops?: TreeOp[];
+  /** Solo tries: la secuencia de operaciones sobre palabras, empezando con el trie vacío. */
+  wordOps?: WordOp[];
+  /** Solo árbol de sufijos: el texto (sin el terminador, que se añade solo). */
+  text?: string;
+  /** Solo estructuras de rango: el arreglo inicial. */
+  array?: number[];
+  /** Solo estructuras de rango: la secuencia de consultas y actualizaciones (índices desde 0). */
+  rangeOps?: RangeOp[];
+}
+
+/** Una operación sobre un trie. */
+export interface WordOp {
+  kind: 'insert' | 'search' | 'prefix' | 'delete';
+  word: string;
+}
+
+/** Una operación sobre una estructura de rango: consulta del intervalo [l, r] o suma de `value` en la posición `l`. */
+export interface RangeOp {
+  kind: 'query' | 'update';
+  l: number;
+  /** Solo en las consultas. */
+  r?: number;
+  /** Solo en las actualizaciones. */
+  value?: number;
 }
 
 /** Una operación sobre un árbol de búsqueda; `priority` solo la usa el treap al insertar. */
