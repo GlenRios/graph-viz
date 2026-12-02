@@ -19,6 +19,8 @@ import {
   twoSatSatGraph,
   twoSatUnsatGraph,
 } from '../data/sampleGraphs';
+import { fenwickExamples, segmentTreeExamples, sparseTableExamples } from '../data/rangeExamples';
+import { suffixTreeExamples, trieExamples } from '../data/stringExamples';
 import { avlExamples, bstExamples, rbtExamples, splayExamples, treapExamples } from '../data/treeExamples';
 import { formulaText } from '../engine/graphUtils';
 import { articulationTheory } from '../theory/articulation';
@@ -38,17 +40,22 @@ import { dfsTheory } from '../theory/dfs';
 import { dinicTheory } from '../theory/dinic';
 import { dijkstraTheory } from '../theory/dijkstra';
 import { edmondsKarpTheory } from '../theory/edmondsKarp';
+import { fenwickTheory } from '../theory/fenwick';
 import { floydWarshallTheory } from '../theory/floydWarshall';
 import { fordFulkersonTheory } from '../theory/fordFulkerson';
 import { kahnTheory } from '../theory/kahn';
 import { kosarajuTheory } from '../theory/kosaraju';
 import { kruskalTheory } from '../theory/kruskal';
 import { primTheory } from '../theory/prim';
+import { segmentTreeTheory } from '../theory/segmentTree';
+import { sparseTableTheory } from '../theory/sparseTable';
+import { suffixTreeTheory } from '../theory/suffixTree';
 import { redBlackTheory } from '../theory/redBlack';
 import { splayTheory } from '../theory/splay';
 import { tarjanTheory } from '../theory/tarjan';
 import { topoDfsTheory } from '../theory/topoDfs';
 import { treapTheory } from '../theory/treap';
+import { trieTheory } from '../theory/trie';
 import { twoSatTheory } from '../theory/twoSat';
 import type { Theory } from '../theory/types';
 import {
@@ -64,6 +71,11 @@ import { kahn, kahnCode } from './dag/kahn';
 import { topoDfs, topoDfsCode } from './dag/topoDfs';
 import { avl, avlCode } from './bst/avl';
 import { bst, bstCode } from './bst/bst';
+import { fenwick, fenwickCode } from './ranges/fenwick';
+import { segmentTree, segmentTreeCode } from './ranges/segmentTree';
+import { sparseTable, sparseTableCode } from './ranges/sparseTable';
+import { suffixTree, suffixTreeCode } from './strings/suffixTree';
+import { trie, trieCode } from './strings/trie';
 import { rbt, rbtCode } from './bst/rbt';
 import { splayCode, splayTree } from './bst/splay';
 import { treap, treapCode } from './bst/treap';
@@ -86,7 +98,7 @@ import { kosaraju, kosarajuCode } from './scc/kosaraju';
 import { tarjan, tarjanCode } from './scc/tarjan';
 import { twoSat, twoSatCode } from './scc/twoSat';
 
-export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'bipartite' | 'bst' | 'trees';
+export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'bipartite' | 'bst' | 'strings' | 'ranges' | 'trees';
 
 export const categoryLabels: Record<Category, string> = {
   graphs: 'Grafos',
@@ -98,6 +110,8 @@ export const categoryLabels: Record<Category, string> = {
   flow: 'Redes de flujo',
   bipartite: 'Grafos bipartitos y emparejamientos',
   bst: 'Árboles binarios y de búsqueda',
+  strings: 'Árboles de cadenas',
+  ranges: 'Consultas de rango',
   trees: 'Árboles',
 };
 
@@ -871,6 +885,129 @@ export const algorithms: AlgorithmDef[] = [
       },
     },
     examples: treapExamples,
+  },
+  {
+    slug: 'trie',
+    category: 'strings',
+    name: 'Trie (árbol de prefijos)',
+    description:
+      'Un árbol cuyas aristas llevan un carácter: el camino de la raíz a un nodo deletrea un prefijo, y las palabras con el mismo prefijo comparten ese tramo. Un anillo marca los nodos donde acaba una palabra. Insertar, buscar, buscar un prefijo y borrar cuestan O(|w|), sin importar cuántas palabras hay. El borrado poda la rama solo hasta el primer nodo que aún hace falta.',
+    complexity: 'O(|w|) por operación',
+    code: trieCode,
+    run: trie,
+    graph: trieExamples[0].graph,
+    start: 0,
+    theory: trieTheory,
+    legend: {
+      nodes: {
+        current: 'Nodo al que se ha llegado',
+        frontier: 'Nodo del camino ya recorrido',
+        visited: 'Palabra encontrada o recién marcada',
+        discarded: 'Nodo ausente o que se poda',
+        alt: 'Nodo cuya marca de fin de palabra cambia',
+      },
+      edges: {
+        active: 'Camino recorrido desde la raíz',
+      },
+    },
+    examples: trieExamples,
+  },
+  {
+    slug: 'suffix-tree',
+    category: 'strings',
+    name: 'Árbol de sufijos (Ukkonen)',
+    description:
+      'El trie de todos los sufijos de un texto, con los caminos sin ramificación comprimidos en una arista. Se construye en tiempo lineal leyendo el texto de izquierda a derecha, un carácter por fase. El algoritmo mantiene el punto activo (nodo, arista y longitud), el número de sufijos pendientes y los enlaces de sufijo. El anillo marca el nodo activo; el número sobre cada hoja es el inicio de su sufijo.',
+    complexity: 'O(n) construcción (Ukkonen)',
+    code: suffixTreeCode,
+    run: suffixTree,
+    graph: suffixTreeExamples[0].graph,
+    start: 0,
+    theory: suffixTreeTheory,
+    legend: {
+      nodes: {
+        current: 'Nodo activo',
+        frontier: 'Último nodo interno a la espera de enlace',
+        visited: 'Nodo o hoja recién creados',
+      },
+      edges: {
+        active: 'Arista por la que baja el punto activo',
+      },
+    },
+    examples: suffixTreeExamples,
+  },
+  {
+    slug: 'segment-tree',
+    category: 'ranges',
+    name: 'Árbol de segmentos',
+    description:
+      'Cada nodo guarda la suma de un segmento del arreglo y sus hijos guardan las dos mitades. Una consulta de rango se arma con pocos nodos disjuntos; una actualización recalcula solo el camino de la hoja a la raíz. El número sobre cada nodo es su segmento. Aquí se suma; con mínimo o máximo solo cambia la línea que combina a los hijos.',
+    complexity: 'O(log n) por consulta/actualización',
+    code: segmentTreeCode,
+    run: segmentTree,
+    graph: segmentTreeExamples[0].graph,
+    start: 0,
+    theory: segmentTreeTheory,
+    legend: {
+      nodes: {
+        current: 'Nodo que se visita',
+        frontier: 'Antecesor en la bajada (llamada pendiente)',
+        visited: 'Nodo ya calculado, o cuyo valor se usa en la respuesta',
+        discarded: 'Segmento fuera del rango: no aporta',
+      },
+      edges: {
+        active: 'Camino recorrido desde la raíz',
+      },
+    },
+    examples: segmentTreeExamples,
+  },
+  {
+    slug: 'fenwick',
+    category: 'ranges',
+    name: 'Árbol de Fenwick (BIT)',
+    description:
+      'Un solo arreglo con índices desde 1 en el que bit[i] guarda la suma de las a[i - lowbit(i) + 1 .. i], donde lowbit(i) es el bit más bajo encendido de i. El prefijo se obtiene apagando bits del índice, y la actualización sumando lowbit hasta salir del arreglo. El número sobre cada nodo es el rango que cubre.',
+    complexity: 'O(log n) por consulta/actualización',
+    code: fenwickCode,
+    run: fenwick,
+    graph: fenwickExamples[0].graph,
+    start: 0,
+    theory: fenwickTheory,
+    legend: {
+      nodes: {
+        current: 'Posición que se lee o se actualiza',
+        frontier: 'Siguiente posición del camino',
+        visited: 'Posición ya actualizada, o sumada en la consulta',
+        discarded: 'Posición cuyo prefijo se resta',
+      },
+      edges: {
+        active: 'Salto de i a i + lowbit(i)',
+      },
+    },
+    examples: fenwickExamples,
+  },
+  {
+    slug: 'sparse-table',
+    category: 'ranges',
+    name: 'Sparse table (tabla dispersa)',
+    description:
+      'Para un arreglo que no cambia, guarda el mínimo de todos los segmentos de longitud potencia de 2: sp[k][i] cubre a[i .. i + 2^k - 1]. Cada celda sale de dos de la fila anterior, y una celda sirve a dos de la siguiente, así que forma un grafo acíclico y no un árbol. Cualquier rango se cubre con dos bloques que se solapan, lo que vale para el mínimo pero no para la suma.',
+    complexity: 'O(n log n) construcción, O(1) por consulta',
+    code: sparseTableCode,
+    run: sparseTable,
+    graph: sparseTableExamples[0].graph,
+    start: 0,
+    theory: sparseTableTheory,
+    legend: {
+      nodes: {
+        current: 'Primer bloque (o primera mitad de la celda que se calcula)',
+        alt: 'Segundo bloque (o segunda mitad)',
+        visited: 'Posición cubierta por los dos bloques (solapamiento)',
+        discarded: 'Rango de la consulta',
+      },
+      edges: {},
+    },
+    examples: sparseTableExamples,
   },
 ];
 

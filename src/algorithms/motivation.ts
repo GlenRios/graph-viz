@@ -236,4 +236,44 @@ export const motivations: Record<string, Motivation> = {
     history:
       'Cecilia Aragon y Raimund Seidel lo describieron en 1989 (la versión completa es «Randomized search trees», Algorithmica 16, 1996). Jean Vuillemin ya había definido en 1980 los árboles cartesianos, la misma estructura con prioridades no aleatorias.',
   },
+  trie: {
+    problem:
+      'Guardar un conjunto de palabras de forma que se pueda saber si una palabra está, y si alguna palabra empieza por un prefijo dado, con un coste que dependa de la longitud de la palabra y no de cuántas hay guardadas. Las palabras que comparten prefijo comparten también el camino que lo deletrea.',
+    example:
+      'Las listas de autocompletado: dado lo que el usuario lleva escrito, hay que encontrar las palabras que lo continúan. Basta bajar por el prefijo y listar lo que cuelga de ahí.',
+    history:
+      'René de la Briandais lo describió en 1959 en «File searching using variable length keys» (Western Joint Computer Conference). Edward Fredkin publicó «Trie Memory» en Communications of the ACM en septiembre de 1960 y le puso el nombre, tomado de retrieval.',
+  },
+  'suffix-tree': {
+    problem:
+      'Preprocesar un texto una sola vez para que, después, decidir si un patrón aparece en él cueste lo que mide el patrón y no lo que mide el texto. El árbol de sufijos es el trie de todos los sufijos del texto, con los tramos sin ramificación comprimidos en una arista.',
+    example:
+      'Indexar un texto largo, como una secuencia biológica, y consultar muchos patrones sobre él. Los árboles de sufijos se han usado en búsqueda e indexación de texto, estadística, compresión y alineamiento de biosecuencias.',
+    history:
+      'Peter Weiner dio en 1973 el primer algoritmo de construcción en tiempo lineal (llamaba a su estructura «position tree»). Edward McCreight publicó en 1976 «A space-economical suffix tree construction algorithm» (Journal of the ACM 23(2)), que usa menos memoria. Esko Ukkonen presentó en 1995 «On-line construction of suffix trees» (Algorithmica 14), el algoritmo de esta página: lee el texto de izquierda a derecha, símbolo a símbolo.',
+  },
+  'segment-tree': {
+    problem:
+      'Dado un arreglo que cambia, responder sumas, mínimos o máximos sobre un rango cualquiera, y también cambiar un valor, sin recorrer el rango entero cada vez. Cada nodo resume un segmento y un rango se arma con pocos nodos disjuntos.',
+    example:
+      'Un registro de ventas por día con cambios frecuentes en el que se pregunta cuánto se vendió entre dos fechas, o el valor máximo entre dos posiciones de una serie.',
+    history:
+      'Jon Bentley lo introdujo en 1977 en el informe técnico «Solutions to Klee\'s rectangle problems» (Carnegie-Mellon), para calcular el área de la unión de rectángulos barriendo el plano con una recta. La estructura de Bentley guarda segmentos de recta; la versión de esta página, que guarda sumas de un arreglo, es la que se usa para consultas de rango.',
+  },
+  fenwick: {
+    problem:
+      'Mantener sumas de prefijos de una tabla de valores que se actualiza continuamente: poder cambiar un valor y preguntar la suma de las primeras i posiciones, ambas en O(log n), con un solo arreglo y sin punteros.',
+    example:
+      'La compresión aritmética adaptativa, que necesita mantener la tabla de frecuencias acumuladas de los símbolos y actualizarla cada vez que se codifica uno.',
+    history:
+      'Peter M. Fenwick la describió en 1994 en «A new data structure for cumulative frequency tables» (Software: Practice and Experience 24(3)), con el nombre «Binary Indexed Tree». Boris Ryabko había propuesto la estructura en 1989 y publicó una modificación en 1992.',
+  },
+  'sparse-table': {
+    problem:
+      'Responder consultas de mínimo en un rango de un arreglo que no cambia, en tiempo constante, a cambio de precalcular una tabla de O(n log n) celdas. No es un árbol: sus celdas forman un grafo acíclico de intervalos.',
+    example:
+      'El mínimo de un rango (RMQ) es la pieza de la reducción del ancestro común más bajo (LCA) de un árbol: ambos problemas son equivalentes en tiempo lineal. La tabla dispersa es la solución sencilla de preprocesamiento O(n log n) y consulta O(1).',
+    history:
+      'Bender y Farach-Colton la presentan en «The LCA problem revisited» (LATIN 2000) como el algoritmo sencillo de RMQ con preprocesamiento O(n log n) y consulta O(1), antes de mejorar el preprocesamiento a O(n). Sobre quién la inventó no hay una fuente comprobada, así que no se atribuye.',
+  },
 };
