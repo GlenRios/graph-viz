@@ -40,6 +40,8 @@ export interface Graph {
   array?: number[];
   /** Solo estructuras de rango: la secuencia de consultas y actualizaciones (índices desde 0). */
   rangeOps?: RangeOp[];
+  /** Solo LCA: las consultas (u, v) que se responden sobre el árbol enraizado en `start`. */
+  queries?: [number, number][];
 }
 
 /** Una operación sobre un trie. */
