@@ -9,7 +9,7 @@ export interface LNode {
 }
 
 const VIEW_W = 600;
-const MARGIN_TOP = 45;
+const MARGIN_TOP = 62;
 
 /** Clave de la arista (padre, hijo) del grafo dibujado. */
 export const ek = (a: number, b: number): string => edgeKey(a, b, false);
@@ -45,7 +45,7 @@ export function layoutNary(root: LNode): { graph: Graph; edgeLabels: Record<stri
   const span = Math.max(0, leaves - 1);
   const dx = span > 0 ? Math.min(70, (VIEW_W - 80) / span) : 0;
   const x0 = VIEW_W / 2 - (dx * span) / 2;
-  const dy = Math.min(75, 320 / Math.max(1, maxDepth));
+  const dy = Math.min(75, 290 / Math.max(1, maxDepth));
   const nodes: GraphNode[] = order.map((n) => ({
     id: n.uid,
     x: x0 + slot.get(n.uid)! * dx,
