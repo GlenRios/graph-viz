@@ -19,6 +19,7 @@ import {
   twoSatSatGraph,
   twoSatUnsatGraph,
 } from '../data/sampleGraphs';
+import { lcaBinaryLiftingExamples, lcaEulerTourExamples } from '../data/lcaExamples';
 import { fenwickExamples, segmentTreeExamples, sparseTableExamples } from '../data/rangeExamples';
 import { suffixTreeExamples, trieExamples } from '../data/stringExamples';
 import { avlExamples, bstExamples, rbtExamples, splayExamples, treapExamples } from '../data/treeExamples';
@@ -45,6 +46,8 @@ import { floydWarshallTheory } from '../theory/floydWarshall';
 import { fordFulkersonTheory } from '../theory/fordFulkerson';
 import { kahnTheory } from '../theory/kahn';
 import { kosarajuTheory } from '../theory/kosaraju';
+import { lcaBinaryLiftingTheory } from '../theory/lcaBinaryLifting';
+import { lcaEulerTourTheory } from '../theory/lcaEulerTour';
 import { kruskalTheory } from '../theory/kruskal';
 import { primTheory } from '../theory/prim';
 import { segmentTreeTheory } from '../theory/segmentTree';
@@ -71,6 +74,8 @@ import { kahn, kahnCode } from './dag/kahn';
 import { topoDfs, topoDfsCode } from './dag/topoDfs';
 import { avl, avlCode } from './bst/avl';
 import { bst, bstCode } from './bst/bst';
+import { lcaBinaryLifting, lcaBinaryLiftingCode } from './lca/binaryLifting';
+import { lcaEulerTour, lcaEulerTourCode } from './lca/eulerTour';
 import { fenwick, fenwickCode } from './ranges/fenwick';
 import { segmentTree, segmentTreeCode } from './ranges/segmentTree';
 import { sparseTable, sparseTableCode } from './ranges/sparseTable';
@@ -98,7 +103,7 @@ import { kosaraju, kosarajuCode } from './scc/kosaraju';
 import { tarjan, tarjanCode } from './scc/tarjan';
 import { twoSat, twoSatCode } from './scc/twoSat';
 
-export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'bipartite' | 'bst' | 'strings' | 'ranges' | 'trees';
+export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'bipartite' | 'bst' | 'strings' | 'ranges' | 'lca' | 'trees';
 
 export const categoryLabels: Record<Category, string> = {
   graphs: 'Grafos',
@@ -112,6 +117,7 @@ export const categoryLabels: Record<Category, string> = {
   bst: 'Árboles binarios y de búsqueda',
   strings: 'Árboles de cadenas',
   ranges: 'Consultas de rango',
+  lca: 'Ancestro común más bajo (LCA)',
   trees: 'Árboles',
 };
 
@@ -1008,6 +1014,56 @@ export const algorithms: AlgorithmDef[] = [
       edges: {},
     },
     examples: sparseTableExamples,
+  },
+  {
+    slug: 'lca-binary-lifting',
+    category: 'lca',
+    name: 'LCA con binary lifting',
+    description:
+      'Para cada vértice se guardan sus antecesores a 1, 2, 4, 8… pasos: up[k][v] es el antecesor de v a 2^k pasos. Una consulta primero sube el vértice más profundo hasta la profundidad del otro, con un salto por cada bit de la diferencia, y después sube a los dos a la vez, de mayor a menor k, saltando solo si los destinos difieren. Al final los dos son hijos del LCA. La etiqueta d=… sobre cada nodo es su profundidad.',
+    complexity: 'O(n log n) preprocesamiento, O(log n) por consulta',
+    code: lcaBinaryLiftingCode,
+    run: lcaBinaryLifting,
+    graph: lcaBinaryLiftingExamples[0].graph,
+    start: 0,
+    theory: lcaBinaryLiftingTheory,
+    legend: {
+      nodes: {
+        current: 'Vértice que se visita, o u en la consulta',
+        frontier: 'Antecesor en el dfs, o candidato a salto',
+        visited: 'Vértice por el que ya pasó u, o el LCA',
+        alt: 'Vértice v de la consulta',
+      },
+      edges: {
+        active: 'Camino del dfs, o caminos de u y v hasta el LCA',
+      },
+    },
+    examples: lcaBinaryLiftingExamples,
+  },
+  {
+    slug: 'lca-euler-tour',
+    category: 'lca',
+    name: 'LCA con recorrido de Euler y sparse table',
+    description:
+      'Se recorre el árbol en profundidad escribiendo cada vértice al entrar y al volver de cada hijo, lo que da 2n − 1 entradas. El LCA de u y v es el vértice de menor profundidad entre sus primeras apariciones, y una tabla dispersa de mínimos por profundidad lo devuelve con dos lecturas. La etiqueta i=… sobre cada nodo es su primera posición en el recorrido.',
+    complexity: 'O(n log n) preprocesamiento, O(1) por consulta',
+    code: lcaEulerTourCode,
+    run: lcaEulerTour,
+    graph: lcaEulerTourExamples[0].graph,
+    start: 0,
+    theory: lcaEulerTourTheory,
+    legend: {
+      nodes: {
+        current: 'Vértice que se visita, o u en la consulta',
+        frontier: 'Antecesor en el dfs, o vértice del camino al LCA',
+        visited: 'El LCA',
+        alt: 'Vértice v de la consulta',
+      },
+      edges: {
+        active: 'Camino del dfs, o caminos de u y v hasta el LCA',
+      },
+    },
+    examples: lcaEulerTourExamples,
   },
 ];
 

@@ -276,4 +276,20 @@ export const motivations: Record<string, Motivation> = {
     history:
       'Bender y Farach-Colton la presentan en «The LCA problem revisited» (LATIN 2000) como el algoritmo sencillo de RMQ con preprocesamiento O(n log n) y consulta O(1), antes de mejorar el preprocesamiento a O(n). Sobre quién la inventó no hay una fuente comprobada, así que no se atribuye.',
   },
+  'lca-binary-lifting': {
+    problem:
+      'Dado un árbol enraizado y muchas consultas de dos vértices u y v, ¿cuál es su ancestro común más bajo, es decir, el vértice más profundo que es antecesor de los dos? Subir de uno en uno cuesta O(n) por consulta. Binary lifting guarda para cada vértice sus antecesores a 1, 2, 4, 8… pasos y sube con un salto por bit.',
+    example:
+      'La distancia entre dos vértices de un árbol: profundidad(u) + profundidad(v) − 2·profundidad(lca(u, v)). En el diseño de compiladores se introdujo la idea de preprocesar la taxonomía de herencia de objetos para responder rápido consultas de LCA.',
+    history:
+      'El problema del ancestro común más bajo lo definieron Alfred Aho, John Hopcroft y Jeffrey Ullman en 1973. La técnica de los punteros de salto, que preprocesa en O(n log n) y responde en O(log n), se conoce como jump pointer algorithm. Sobre quién introdujo exactamente esta variante no hay una fuente comprobada, así que no se atribuye.',
+  },
+  'lca-euler-tour': {
+    problem:
+      'Responder consultas de LCA en O(1) después de preprocesar el árbol. Se reduce a un problema de mínimo de rango: en el recorrido de Euler, el LCA de u y v es el vértice de menor profundidad entre las primeras apariciones de u y v, y una tabla dispersa responde ese mínimo con dos lecturas.',
+    example:
+      'Muchos problemas sobre cadenas se resuelven con consultas de ancestro común más bajo sobre el árbol de sufijos.',
+    history:
+      'Dov Harel y Robert Tarjan dieron en 1984 («Fast algorithms for finding nearest common ancestors», SIAM Journal on Computing 13) la primera estructura con preprocesamiento O(n) y consulta O(1). Baruch Schieber y Uzi Vishkin la simplificaron en 1988. Michael Bender y Martín Farach-Colton presentaron en 2000 un algoritmo muy simple, «The LCA problem revisited», que reduce LCA a RMQ y es una secuencialización de un algoritmo PRAM anterior de Berkman, Breslauer, Galil, Schieber y Vishkin. La versión de esta página, con tabla dispersa, tiene preprocesamiento O(n log n).',
+  },
 };
