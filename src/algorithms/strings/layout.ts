@@ -54,3 +54,46 @@ export function layoutNary(root: LNode): { graph: Graph; edgeLabels: Record<stri
   }));
   return { graph: { directed: false, nodes, edges }, edgeLabels };
 }
+
+/**
+ * Dibuja un bosque: cada árbol con el mismo criterio que `layoutNary`, uno junto a otro de izquierda a derecha
+ * y con un pequeño hueco entre árboles. Las aristas van del hijo al padre (grafo dirigido, flechas hacia arriba).
+ */
+export function layoutForest(roots: LNode[]): Graph {
+  const slot = new Map<number, number>();
+  const depthOf = new Map<number, number>();
+  const edges: GraphEdge[] = [];
+  const order: LNode[] = [];
+  let leaves = 0;
+  let maxDepth = 0;
+  const go = (n: LNode, d: number) => {
+    maxDepth = Math.max(maxDepth, d);
+    depthOf.set(n.uid, d);
+    order.push(n);
+    if (n.kids.length === 0) {
+      slot.set(n.uid, leaves++);
+      return;
+    }
+    for (const k of n.kids) {
+      edges.push({ from: k.node.uid, to: n.uid });
+      go(k.node, d + 1);
+    }
+    slot.set(n.uid, (slot.get(n.kids[0].node.uid)! + slot.get(n.kids[n.kids.length - 1].node.uid)!) / 2);
+  };
+  roots.forEach((r, i) => {
+    go(r, 0);
+    if (i < roots.length - 1) leaves += 0.3;
+  });
+  const span = Math.max(0, leaves - 1);
+  const dx = span > 0 ? Math.min(70, (VIEW_W - 80) / span) : 0;
+  const x0 = VIEW_W / 2 - (dx * span) / 2;
+  const dy = Math.min(75, 290 / Math.max(1, maxDepth));
+  const nodes: GraphNode[] = order.map((n) => ({
+    id: n.uid,
+    x: x0 + slot.get(n.uid)! * dx,
+    y: MARGIN_TOP + depthOf.get(n.uid)! * dy,
+    label: n.text,
+  }));
+  nodes.sort((a, b) => a.id - b.id);
+  return { directed: true, nodes, edges };
+}
