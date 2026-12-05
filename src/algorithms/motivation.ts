@@ -292,4 +292,28 @@ export const motivations: Record<string, Motivation> = {
     history:
       'Dov Harel y Robert Tarjan dieron en 1984 («Fast algorithms for finding nearest common ancestors», SIAM Journal on Computing 13) la primera estructura con preprocesamiento O(n) y consulta O(1). Baruch Schieber y Uzi Vishkin la simplificaron en 1988. Michael Bender y Martín Farach-Colton presentaron en 2000 un algoritmo muy simple, «The LCA problem revisited», que reduce LCA a RMQ y es una secuencialización de un algoritmo PRAM anterior de Berkman, Breslauer, Galil, Schieber y Vishkin. La versión de esta página, con tabla dispersa, tiene preprocesamiento O(n log n).',
   },
+  'dsu-naive': {
+    problem:
+      'Mantener una partición de n elementos en conjuntos disjuntos que se van fundiendo, y poder preguntar si dos elementos están en el mismo conjunto. Cada conjunto se guarda como un árbol de punteros al padre y su raíz lo identifica.',
+    example:
+      'Mantener las componentes conexas de un grafo mientras se le añaden aristas, y el algoritmo de Kruskal para el árbol de expansión mínima. El problema original era distinto: compilar las declaraciones EQUIVALENCE, DIMENSION y COMMON de Fortran, donde hay que agrupar variables que comparten almacenamiento.',
+    history:
+      'Bernard Galler y Michael Fischer publicaron «An improved equivalence algorithm» en Communications of the ACM 7(5), en mayo de 1964. Su algoritmo se basa en una estructura de árbol y, según su resumen, redujo el tiempo de cómputo en un 40 % respecto de un algoritmo anterior.',
+  },
+  'dsu-by-size': {
+    problem:
+      'El DSU ingenuo puede degenerar en un camino de n elementos y hacer lenta cada búsqueda. La unión por tamaño decide quién cuelga de quién: la raíz del conjunto más pequeño se cuelga de la del más grande, y así la altura nunca pasa de log2 n.',
+    example:
+      'Conectividad incremental: se añaden conexiones una a una (cables, carreteras, aristas) y después de cada una se pregunta si dos puntos ya están conectados.',
+    history:
+      'No he encontrado una fuente que atribuya a un autor concreto la unión por tamaño, así que no se atribuye. La cota logarítmica de esta página se demuestra directamente en la teoría.',
+  },
+  'dsu-path-compression': {
+    problem:
+      'Reducir aún más el coste: la unión por rango mantiene los árboles bajos y la compresión de caminos los aplana a medida que se buscan, colgando cada nodo del camino directamente de la raíz. Juntas, el coste amortizado por operación es casi constante.',
+    example:
+      'Percolación en una malla y etiquetado de componentes en física (el algoritmo de Hoshen–Kopelman), la inferencia de tipos de Hindley–Milner, la equivalencia de autómatas finitos y el algoritmo de Kruskal.',
+    history:
+      'Hopcroft y Ullman acotaron en 1973 el coste por operación en O(log* n). Robert Tarjan publicó en 1975 «Efficiency of a good but not linear set union algorithm» (Journal of the ACM 22(2)), con la cota Θ(α(n)), con α la inversa de la función de Ackermann. Fredman y Saks demostraron después, en 1989 («The cell probe complexity of dynamic data structures»), que no se puede mejorar en el modelo de sondeo de celdas.',
+  },
 };

@@ -19,6 +19,7 @@ import {
   twoSatSatGraph,
   twoSatUnsatGraph,
 } from '../data/sampleGraphs';
+import { dsuBySizeExamples, dsuNaiveExamples, dsuPathCompressionExamples } from '../data/dsuExamples';
 import { lcaBinaryLiftingExamples, lcaEulerTourExamples } from '../data/lcaExamples';
 import { fenwickExamples, segmentTreeExamples, sparseTableExamples } from '../data/rangeExamples';
 import { suffixTreeExamples, trieExamples } from '../data/stringExamples';
@@ -41,6 +42,9 @@ import { dfsTheory } from '../theory/dfs';
 import { dinicTheory } from '../theory/dinic';
 import { dijkstraTheory } from '../theory/dijkstra';
 import { edmondsKarpTheory } from '../theory/edmondsKarp';
+import { dsuBySizeTheory } from '../theory/dsuBySize';
+import { dsuNaiveTheory } from '../theory/dsuNaive';
+import { dsuPathCompressionTheory } from '../theory/dsuPathCompression';
 import { fenwickTheory } from '../theory/fenwick';
 import { floydWarshallTheory } from '../theory/floydWarshall';
 import { fordFulkersonTheory } from '../theory/fordFulkerson';
@@ -74,6 +78,9 @@ import { kahn, kahnCode } from './dag/kahn';
 import { topoDfs, topoDfsCode } from './dag/topoDfs';
 import { avl, avlCode } from './bst/avl';
 import { bst, bstCode } from './bst/bst';
+import { dsuBySize, dsuBySizeCode } from './dsu/bySize';
+import { dsuNaive, dsuNaiveCode } from './dsu/naive';
+import { dsuPathCompression, dsuPathCompressionCode } from './dsu/pathCompression';
 import { lcaBinaryLifting, lcaBinaryLiftingCode } from './lca/binaryLifting';
 import { lcaEulerTour, lcaEulerTourCode } from './lca/eulerTour';
 import { fenwick, fenwickCode } from './ranges/fenwick';
@@ -103,7 +110,7 @@ import { kosaraju, kosarajuCode } from './scc/kosaraju';
 import { tarjan, tarjanCode } from './scc/tarjan';
 import { twoSat, twoSatCode } from './scc/twoSat';
 
-export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'bipartite' | 'bst' | 'strings' | 'ranges' | 'lca' | 'trees';
+export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'bipartite' | 'bst' | 'strings' | 'ranges' | 'lca' | 'dsu' | 'trees';
 
 export const categoryLabels: Record<Category, string> = {
   graphs: 'Grafos',
@@ -118,6 +125,7 @@ export const categoryLabels: Record<Category, string> = {
   strings: 'Árboles de cadenas',
   ranges: 'Consultas de rango',
   lca: 'Ancestro común más bajo (LCA)',
+  dsu: 'Conjuntos disjuntos (DSU)',
   trees: 'Árboles',
 };
 
@@ -1064,6 +1072,81 @@ export const algorithms: AlgorithmDef[] = [
       },
     },
     examples: lcaEulerTourExamples,
+  },
+  {
+    slug: 'dsu-naive',
+    category: 'dsu',
+    name: 'DSU ingenuo (union-find)',
+    description:
+      'Cada conjunto es un árbol cuyas flechas apuntan al padre; la raíz es su representante. find sube hasta la raíz, y unite cuelga la raíz de un conjunto de la del otro. Es correcto, pero la forma de los árboles depende del orden de las uniones: una cadena de uniones deja un camino y cada búsqueda cuesta hasta n − 1 pasos.',
+    complexity: 'O(n) por operación (peor caso)',
+    code: dsuNaiveCode,
+    run: dsuNaive,
+    graph: dsuNaiveExamples[0].graph,
+    start: 0,
+    theory: dsuNaiveTheory,
+    legend: {
+      nodes: {
+        current: 'Elemento por el que va find, o raíz a de unite',
+        frontier: 'Elemento ya recorrido en el camino',
+        visited: 'Raíz encontrada (anillo) o mismo conjunto',
+        alt: 'Raíz b de unite',
+      },
+      edges: {
+        active: 'Camino recorrido, o enlace recién creado',
+      },
+    },
+    examples: dsuNaiveExamples,
+  },
+  {
+    slug: 'dsu-by-size',
+    category: 'dsu',
+    name: 'DSU con unión por tamaño',
+    description:
+      'Igual que el ingenuo, pero cada raíz guarda el tamaño de su conjunto (la etiqueta s=… sobre las raíces) y unite cuelga siempre la raíz del conjunto más pequeño de la del más grande. Un elemento solo baja de nivel cuando su conjunto al menos se duplica, así que la altura nunca pasa de log2 n.',
+    complexity: 'O(log n) por operación',
+    code: dsuBySizeCode,
+    run: dsuBySize,
+    graph: dsuBySizeExamples[0].graph,
+    start: 0,
+    theory: dsuBySizeTheory,
+    legend: {
+      nodes: {
+        current: 'Elemento por el que va find, o raíz del conjunto grande',
+        frontier: 'Elemento ya recorrido en el camino',
+        visited: 'Raíz encontrada (anillo) o mismo conjunto',
+        alt: 'Raíz del conjunto pequeño',
+      },
+      edges: {
+        active: 'Camino recorrido, o enlace recién creado',
+      },
+    },
+    examples: dsuBySizeExamples,
+  },
+  {
+    slug: 'dsu-path-compression',
+    category: 'dsu',
+    name: 'DSU con unión por rango y compresión de caminos',
+    description:
+      'Se añade el rango (la etiqueta r=… sobre cada nodo): unite cuelga la raíz de menor rango de la de mayor rango y solo sube el rango cuando son iguales. find es recursivo y, al volver, cuelga cada nodo del camino directamente de la raíz. Los rangos no cambian al comprimir. El coste amortizado por operación es O(log* n) (Tarjan demostró Θ(α(n))).',
+    complexity: 'O(log* n) amortizado (Θ(α(n)) según Tarjan)',
+    code: dsuPathCompressionCode,
+    run: dsuPathCompression,
+    graph: dsuPathCompressionExamples[0].graph,
+    start: 0,
+    theory: dsuPathCompressionTheory,
+    legend: {
+      nodes: {
+        current: 'Elemento de la llamada recursiva que se está resolviendo',
+        frontier: 'Elemento cuya llamada espera a la de más abajo',
+        visited: 'Elemento ya comprimido, o raíz encontrada',
+        alt: 'Raíz b de unite',
+      },
+      edges: {
+        active: 'Camino recorrido, o nueva arista hacia la raíz',
+      },
+    },
+    examples: dsuPathCompressionExamples,
   },
 ];
 
