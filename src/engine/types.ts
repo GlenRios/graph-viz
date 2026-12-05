@@ -42,9 +42,18 @@ export interface Graph {
   rangeOps?: RangeOp[];
   /** Solo LCA: las consultas (u, v) que se responden sobre el árbol enraizado en `start`. */
   queries?: [number, number][];
+  /** Solo DSU: número de elementos (0..n-1) y operaciones que se aplican en orden. */
+  dsuSize?: number;
+  dsuOps?: DsuOp[];
 }
 
 /** Una operación sobre un trie. */
+export interface DsuOp {
+  kind: 'union' | 'find' | 'same';
+  a: number;
+  b?: number;
+}
+
 export interface WordOp {
   kind: 'insert' | 'search' | 'prefix' | 'delete';
   word: string;
