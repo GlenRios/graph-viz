@@ -332,4 +332,28 @@ export const motivations: Record<string, Motivation> = {
     history:
       'Arpa publicó en Codeforces el tutorial «Sack (dsu on tree)»; las revisiones más antiguas que he visto son del 24 de abril de 2016. Cuenta que en Irán la técnica se llama «Guni», que significa «saco» (sack), y da las gracias a PrinceOfPersia por habérsela enseñado. Entre los estilos de código que presenta hay uno «al estilo de la descomposición heavy-light» de coste O(n log n). No he encontrado una fuente que date el origen de la técnica, así que no se atribuye.',
   },
+  'centroid-decomposition': {
+    problem:
+      'En un árbol, una consulta que recorra el camino entre dos vértices cuesta Θ(n) si el árbol es largo. La descomposición por centroides lo reorganiza en un árbol de altura logarítmica: se elige un vértice que deja trozos de a lo sumo la mitad del tamaño, se retira, y se repite en cada trozo. Así, todo camino entre dos vértices pasa por un antecesor común de ambos en el nuevo árbol, y las consultas se reducen a mirar log n antecesores.',
+    example:
+      'Problemas de concurso como el 321C «Ciel the Commander» de Codeforces (asignar a cada vértice una letra de la A a la Z de modo que entre dos vértices con la misma letra haya otro con una letra mayor), que se puede resolver dando a cada vértice la letra de su nivel en el árbol de centroides (la A al centroide de todo el árbol, la B a los de los trozos, y así), porque el camino entre dos vértices del mismo nivel pasa por un antecesor común de nivel menor.',
+    history:
+      'La existencia del centroide la probó Camille Jordan en 1869: todo árbol tiene un vértice que lo parte en componentes de a lo sumo la mitad de su tamaño. El árbol de centroides tiene altura a lo sumo log2 n + 1 y se calcula en O(n log n); existen algoritmos que lo calculan en O(n), como el de Brodal, Fagerberg, Pedersen y Östlin (ICALP 2001). No he encontrado una fuente que atribuya a un autor concreto su uso para consultas sobre árboles, así que no se atribuye.',
+  },
+  'centroid-nearest-marked': {
+    problem:
+      'Mantener un conjunto de vértices marcados de un árbol, que solo crece, y responder cuál es la distancia de un vértice dado al marcado más cercano. Recorrer el árbol en cada consulta cuesta Θ(n). Con los centroides, cada centroide recuerda la distancia a su marcado más cercano, y una consulta mira solo los log n antecesores centroides del vértice.',
+    example:
+      'El problema 342E «Xenia and Tree» de Codeforces: todos los vértices son azules salvo el 1, que es rojo; hay consultas que pintan de rojo un vértice azul y consultas de la distancia al vértice rojo más cercano. Es el de esta página.',
+    history:
+      'No he encontrado una fuente que atribuya a un autor concreto esta aplicación, así que no se atribuye. La corrección se demuestra en la teoría con el lema del separador.',
+  },
+  'hld-path-queries': {
+    problem:
+      'Responder, sobre un árbol con un valor en cada vértice, el máximo (o la suma) de los valores de un camino entre dos vértices, con cambios de valor entre consulta y consulta. Un árbol de segmentos hace esto sobre un arreglo, pero un camino de un árbol no es un tramo de un arreglo. La descomposición heavy-light numera los vértices para que todo camino se parta en O(log n) tramos de posiciones consecutivas.',
+    example:
+      'Los árboles dinámicos (link/cut trees) de Sleator y Tarjan, que se emplean en algoritmos de flujo; en concursos, los problemas de consultas de camino con actualizaciones sobre un árbol.',
+    history:
+      'Daniel Sleator y Robert Tarjan emplean la partición en aristas pesadas y ligeras en «A data structure for dynamic trees» (STOC 1981, pp. 114–122; Journal of Computer and System Sciences, 1983), dentro del análisis amortizado de los árboles dinámicos. Harel y Tarjan la usaron en 1984 para el antecesor común más bajo. La cota de a lo sumo log2 n aristas ligeras por camino a la raíz se demuestra en la teoría.',
+  },
 };

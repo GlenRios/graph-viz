@@ -20,6 +20,8 @@ import {
   twoSatUnsatGraph,
 } from '../data/sampleGraphs';
 import { dsuBySizeExamples, dsuNaiveExamples, dsuPathCompressionExamples } from '../data/dsuExamples';
+import { centroidBuildExamples, nearestMarkedExamples } from '../data/centroidExamples';
+import { hldExamples } from '../data/hldExamples';
 import { sackExamples, smallToLargeExamples } from '../data/dsuTreeExamples';
 import { lcaBinaryLiftingExamples, lcaEulerTourExamples } from '../data/lcaExamples';
 import { fenwickExamples, segmentTreeExamples, sparseTableExamples } from '../data/rangeExamples';
@@ -46,6 +48,9 @@ import { edmondsKarpTheory } from '../theory/edmondsKarp';
 import { dsuBySizeTheory } from '../theory/dsuBySize';
 import { dsuNaiveTheory } from '../theory/dsuNaive';
 import { dsuPathCompressionTheory } from '../theory/dsuPathCompression';
+import { centroidBuildTheory } from '../theory/centroidBuild';
+import { hldTheory } from '../theory/hld';
+import { nearestMarkedTheory } from '../theory/nearestMarked';
 import { sackTheory } from '../theory/sack';
 import { smallToLargeTheory } from '../theory/smallToLarge';
 import { fenwickTheory } from '../theory/fenwick';
@@ -84,6 +89,9 @@ import { bst, bstCode } from './bst/bst';
 import { dsuBySize, dsuBySizeCode } from './dsu/bySize';
 import { dsuNaive, dsuNaiveCode } from './dsu/naive';
 import { dsuPathCompression, dsuPathCompressionCode } from './dsu/pathCompression';
+import { centroidBuild, centroidBuildCode } from './centroid/centroidBuild';
+import { nearestMarked, nearestMarkedCode } from './centroid/nearestMarked';
+import { hld, hldCode } from './hld/hld';
 import { sack, sackCode } from './dsutree/sack';
 import { smallToLarge, smallToLargeCode } from './dsutree/smallToLarge';
 import { lcaBinaryLifting, lcaBinaryLiftingCode } from './lca/binaryLifting';
@@ -115,7 +123,7 @@ import { kosaraju, kosarajuCode } from './scc/kosaraju';
 import { tarjan, tarjanCode } from './scc/tarjan';
 import { twoSat, twoSatCode } from './scc/twoSat';
 
-export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'bipartite' | 'bst' | 'strings' | 'ranges' | 'lca' | 'dsu' | 'dsutree' | 'trees';
+export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'bipartite' | 'bst' | 'strings' | 'ranges' | 'lca' | 'dsu' | 'dsutree' | 'centroid' | 'hld' | 'trees';
 
 export const categoryLabels: Record<Category, string> = {
   graphs: 'Grafos',
@@ -132,6 +140,8 @@ export const categoryLabels: Record<Category, string> = {
   lca: 'Ancestro común más bajo (LCA)',
   dsu: 'Conjuntos disjuntos (DSU)',
   dsutree: 'DSU on tree (small-to-large)',
+  centroid: 'Descomposición por centroides',
+  hld: 'Descomposición heavy-light (HLD)',
   trees: 'Árboles',
 };
 
@@ -1205,6 +1215,82 @@ export const algorithms: AlgorithmDef[] = [
       },
     },
     examples: sackExamples,
+  },
+  {
+    slug: 'centroid-decomposition',
+    category: 'centroid',
+    name: 'Descomposición por centroides: construcción',
+    description:
+      'Se busca un vértice que parta el árbol en trozos de a lo sumo la mitad de su tamaño (el centroide), se retira, y se repite en cada trozo; el centroide de cada trozo cuelga del que lo creó. Para elegirlo, calcSize calcula los tamaños de los subárboles desde un vértice y findCentroid desciende hacia el hijo cuyo subárbol supera la mitad. El resultado es un árbol de centroides de altura a lo sumo log2 n sobre los mismos vértices. Las etiquetas L son el nivel de cada centroide y s, el tamaño del subárbol durante la búsqueda; al final se dibuja el árbol de centroides.',
+    complexity: 'O(n log n): n vértices por nivel y a lo sumo log2 n + 1 niveles',
+    code: centroidBuildCode,
+    run: centroidBuild,
+    graph: centroidBuildExamples[0].graph,
+    start: 0,
+    theory: centroidBuildTheory,
+    legend: {
+      nodes: {
+        current: 'Vértice que se está examinando',
+        frontier: 'Componente que se está descomponiendo',
+        visited: 'Centroide ya elegido (retirado del árbol)',
+      },
+      edges: {
+        tree: 'Arista de la componente actual',
+        active: 'Descenso de findCentroid',
+        discarded: 'Arista que toca un centroide retirado',
+      },
+    },
+    examples: centroidBuildExamples,
+  },
+  {
+    slug: 'centroid-nearest-marked',
+    category: 'centroid',
+    name: 'Centroides: vértice marcado más cercano',
+    description:
+      'Se marcan vértices uno a uno y, en cualquier momento, se pregunta la distancia de un vértice v al marcado más cercano. Tras construir la descomposición, cada vértice guarda su distancia a cada antecesor centroide, y cada centroide a guarda best[a], la distancia al marcado más cercano de su componente. Marcar v actualiza los best de sus antecesores y consultar v combina best[a] más la distancia de v a a en cada uno de ellos; el mínimo es la respuesta porque, para cualquier par de vértices, su antecesor común más bajo está en el camino que los une. Las etiquetas b son best (∞ si no hay marcados en la componente).',
+    complexity: 'O(n log n) para construir y O(log n) por marca o consulta',
+    code: nearestMarkedCode,
+    run: nearestMarked,
+    graph: nearestMarkedExamples[0].graph,
+    start: 0,
+    theory: nearestMarkedTheory,
+    legend: {
+      nodes: {
+        current: 'Vértice de la operación',
+        frontier: 'Antecesor centroide del vértice de la operación',
+        alt: 'Vértice marcado',
+        visited: 'Centroide ya elegido (durante la construcción)',
+      },
+      edges: {
+        active: 'Camino del vértice a su antecesor centroide',
+        discarded: 'Arista que toca un centroide retirado',
+      },
+    },
+    examples: nearestMarkedExamples,
+  },
+  {
+    slug: 'hld-path-queries',
+    category: 'hld',
+    name: 'HLD: consultas de máximo en un camino',
+    description:
+      'Cada vértice tiene un valor y se piden el máximo de los valores de un camino entre dos vértices y cambios del valor de un vértice. El primer recorrido calcula los tamaños y elige el hijo pesado de cada vértice (el de mayor subárbol); el segundo agrupa los vértices en cadenas de aristas pesadas y los numera de modo que cada cadena ocupa posiciones consecutivas, y sobre ese orden se construye un árbol de segmentos de máximo. Una consulta sube de cadena en cadena, consultando en el árbol de segmentos el tramo de cada una, hasta que ambos extremos caen en la misma. Las etiquetas h son la cabeza de cada cadena y, tras el preprocesamiento, v es el valor.',
+    complexity: 'O(n) de preprocesamiento, O(log n) por actualización y O(log² n) por consulta',
+    code: hldCode,
+    run: hld,
+    graph: hldExamples[0].graph,
+    start: 0,
+    theory: hldTheory,
+    legend: {
+      nodes: {
+        current: 'Vértice que se está examinando (u y v en la consulta)',
+        alt: 'Vértice del camino ya consultado',
+      },
+      edges: {
+        tree: 'Arista pesada (une los vértices de una cadena)',
+        active: 'Arista ligera que cruza la consulta',
+      },
+    },
+    examples: hldExamples,
   },
 ];
 
