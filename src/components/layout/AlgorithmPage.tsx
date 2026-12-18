@@ -57,17 +57,22 @@ function AlgorithmView({ def }: { def: AlgorithmDef }) {
       {motivation && (
         <section className="panel motivation" aria-labelledby="motivation-title">
           <h2 id="motivation-title">Por qué surge y qué problema resuelve</h2>
-          <p>
-            <strong>El problema.</strong> {motivation.problem}
-          </p>
-          <p>
-            <strong>Un caso real.</strong> {motivation.example}
-          </p>
-          {motivation.history && (
-            <p>
-              <strong>Historia.</strong> {motivation.history}
-            </p>
-          )}
+          <div className="motivation-grid">
+            <div className="motivation-item">
+              <h3>El problema</h3>
+              <p>{motivation.problem}</p>
+            </div>
+            <div className="motivation-item">
+              <h3>Un caso real</h3>
+              <p>{motivation.example}</p>
+            </div>
+            {motivation.history && (
+              <div className="motivation-item">
+                <h3>Historia</h3>
+                <p>{motivation.history}</p>
+              </div>
+            )}
+          </div>
         </section>
       )}
 

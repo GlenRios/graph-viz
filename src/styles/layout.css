@@ -292,8 +292,23 @@
   font-size: 1.1rem;
 }
 
-.motivation p {
-  margin: 0.4rem 0;
-  max-width: 75ch;
+.motivation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+
+.motivation-item h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.motivation-item p {
+  margin: 0;
   line-height: 1.55;
 }
