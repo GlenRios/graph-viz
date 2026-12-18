@@ -316,4 +316,20 @@ export const motivations: Record<string, Motivation> = {
     history:
       'Hopcroft y Ullman acotaron en 1973 el coste por operación en O(log* n). Robert Tarjan publicó en 1975 «Efficiency of a good but not linear set union algorithm» (Journal of the ACM 22(2)), con la cota Θ(α(n)), con α la inversa de la función de Ackermann. Fredman y Saks demostraron después, en 1989 («The cell probe complexity of dynamic data structures»), que no se puede mejorar en el modelo de sondeo de celdas.',
   },
+  'small-to-large': {
+    problem:
+      'Dado un árbol enraizado con un color en cada vértice, responder para cada vértice una pregunta sobre los colores de su subárbol (aquí, qué colores son los más frecuentes) sin recalcular cada subárbol desde cero, que cuesta Θ(n²) en un camino. Cada vértice conserva un mapa de colores a frecuencias, se queda con el mapa mayor de sus hijos y le pasa las entradas de los demás, que son pocas.',
+    example:
+      'Problemas de concurso como el 600E «Lomsat gelral» de Codeforces (la suma de los colores más frecuentes de cada subárbol, el de esta página) y el 1139 de CSES (el número de colores distintos de cada subárbol).',
+    history:
+      'No he encontrado una fuente que atribuya a un autor concreto el principio de pasar siempre lo pequeño a lo grande, que es el mismo de la unión por tamaño del DSU con listas enlazadas (unas notas de la Universidad de Yale lo describen así), así que no se atribuye. En Codeforces, el tutorial «Sack (dsu on tree)» de Arpa presenta esta versión con mapas como la fácil de programar, con coste O(n log² n), junto a otros estilos de O(n log n).',
+  },
+  'dsu-on-tree': {
+    problem:
+      'El mismo problema que la página anterior, pero evitando el factor logarítmico de los mapas: una sola bolsa de contadores indexada por color, que se reutiliza de un vértice a otro. Se conserva el trabajo hecho para el hijo de subárbol mayor y solo se recorren a mano los subárboles de los demás hijos, cada vértice una vez por cada arista ligera de su camino a la raíz.',
+    example:
+      'Problemas de concurso de la lista de ese tutorial, como el 600E «Lomsat gelral», el 570D «Tree Requests», el 375D «Tree and Queries» y el 1009F «Dominant Indices» de Codeforces.',
+    history:
+      'Arpa publicó en Codeforces el tutorial «Sack (dsu on tree)»; las revisiones más antiguas que he visto son del 24 de abril de 2016. Cuenta que en Irán la técnica se llama «Guni», que significa «saco» (sack), y da las gracias a PrinceOfPersia por habérsela enseñado. Entre los estilos de código que presenta hay uno «al estilo de la descomposición heavy-light» de coste O(n log n). No he encontrado una fuente que date el origen de la técnica, así que no se atribuye.',
+  },
 };

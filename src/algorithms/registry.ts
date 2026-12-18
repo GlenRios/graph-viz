@@ -20,6 +20,7 @@ import {
   twoSatUnsatGraph,
 } from '../data/sampleGraphs';
 import { dsuBySizeExamples, dsuNaiveExamples, dsuPathCompressionExamples } from '../data/dsuExamples';
+import { sackExamples, smallToLargeExamples } from '../data/dsuTreeExamples';
 import { lcaBinaryLiftingExamples, lcaEulerTourExamples } from '../data/lcaExamples';
 import { fenwickExamples, segmentTreeExamples, sparseTableExamples } from '../data/rangeExamples';
 import { suffixTreeExamples, trieExamples } from '../data/stringExamples';
@@ -45,6 +46,8 @@ import { edmondsKarpTheory } from '../theory/edmondsKarp';
 import { dsuBySizeTheory } from '../theory/dsuBySize';
 import { dsuNaiveTheory } from '../theory/dsuNaive';
 import { dsuPathCompressionTheory } from '../theory/dsuPathCompression';
+import { sackTheory } from '../theory/sack';
+import { smallToLargeTheory } from '../theory/smallToLarge';
 import { fenwickTheory } from '../theory/fenwick';
 import { floydWarshallTheory } from '../theory/floydWarshall';
 import { fordFulkersonTheory } from '../theory/fordFulkerson';
@@ -81,6 +84,8 @@ import { bst, bstCode } from './bst/bst';
 import { dsuBySize, dsuBySizeCode } from './dsu/bySize';
 import { dsuNaive, dsuNaiveCode } from './dsu/naive';
 import { dsuPathCompression, dsuPathCompressionCode } from './dsu/pathCompression';
+import { sack, sackCode } from './dsutree/sack';
+import { smallToLarge, smallToLargeCode } from './dsutree/smallToLarge';
 import { lcaBinaryLifting, lcaBinaryLiftingCode } from './lca/binaryLifting';
 import { lcaEulerTour, lcaEulerTourCode } from './lca/eulerTour';
 import { fenwick, fenwickCode } from './ranges/fenwick';
@@ -110,7 +115,7 @@ import { kosaraju, kosarajuCode } from './scc/kosaraju';
 import { tarjan, tarjanCode } from './scc/tarjan';
 import { twoSat, twoSatCode } from './scc/twoSat';
 
-export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'bipartite' | 'bst' | 'strings' | 'ranges' | 'lca' | 'dsu' | 'trees';
+export type Category = 'graphs' | 'paths' | 'mst' | 'connectivity' | 'scc' | 'dag' | 'flow' | 'bipartite' | 'bst' | 'strings' | 'ranges' | 'lca' | 'dsu' | 'dsutree' | 'trees';
 
 export const categoryLabels: Record<Category, string> = {
   graphs: 'Grafos',
@@ -126,6 +131,7 @@ export const categoryLabels: Record<Category, string> = {
   ranges: 'Consultas de rango',
   lca: 'Ancestro común más bajo (LCA)',
   dsu: 'Conjuntos disjuntos (DSU)',
+  dsutree: 'DSU on tree (small-to-large)',
   trees: 'Árboles',
 };
 
@@ -1147,6 +1153,58 @@ export const algorithms: AlgorithmDef[] = [
       },
     },
     examples: dsuPathCompressionExamples,
+  },
+  {
+    slug: 'small-to-large',
+    category: 'dsutree',
+    name: 'Small-to-large con mapas (O(n log² n))',
+    description:
+      'Se quiere, para cada vértice, una respuesta sobre los colores de su subárbol; aquí, la suma de los colores más frecuentes. Cada vértice tiene un mapa de color a frecuencia: toma prestado el del hijo cuyo mapa tiene más entradas (se intercambian los punteros, sin copiar) y le pasa, una a una, las entradas de los demás. Como solo se insertan colores, basta mantener la frecuencia máxima best y la suma sum de los colores que la alcanzan. La etiqueta cN sobre cada nodo es su color y las entradas se escriben cN×k.',
+    complexity: 'O(n log² n): n log n entradas movidas, cada una cuesta O(log n) en un mapa ordenado',
+    code: smallToLargeCode,
+    run: smallToLarge,
+    graph: smallToLargeExamples[0].graph,
+    start: 0,
+    theory: smallToLargeTheory,
+    legend: {
+      nodes: {
+        current: 'Vértice cuya llamada se está resolviendo',
+        frontier: 'Antecesor esperando a sus hijos',
+        visited: 'Vértice ya resuelto (su mapa se fusionó en el de su padre)',
+        alt: 'Hijo cuyo mapa se está fusionando',
+      },
+      edges: {
+        active: 'Camino de llamadas, o hijo que se fusiona',
+      },
+    },
+    examples: smallToLargeExamples,
+  },
+  {
+    slug: 'dsu-on-tree',
+    category: 'dsutree',
+    name: 'Sack (DSU on tree) con arreglo global (O(n log n))',
+    description:
+      'Mismo problema, pero con una sola «bolsa»: un arreglo cnt indexado por color. El preprocesamiento calcula los tamaños de los subárboles, marca el hijo pesado de cada vértice (el de mayor subárbol) y numera los vértices en un recorrido de Euler, de modo que cada subárbol es un intervalo. Para un vértice v se resuelven primero los hijos ligeros, vaciando la bolsa tras cada uno, y al final el pesado, cuyos datos se conservan; después se suman a la bolsa los vértices de los subárboles ligeros recorriendo sus intervalos, y por último el propio v. Si v es un hijo ligero, se vacía la bolsa antes de volver.',
+    complexity: 'O(n log n): cada vértice se suma y se borra una vez por cada arista ligera de su camino a la raíz',
+    code: sackCode,
+    run: sack,
+    graph: sackExamples[0].graph,
+    start: 0,
+    theory: sackTheory,
+    legend: {
+      nodes: {
+        current: 'Vértice cuya llamada se está resolviendo',
+        frontier: 'Antecesor esperando a sus hijos',
+        visited: 'Vértice ya resuelto y fuera de la bolsa',
+        alt: 'Vértice contado ahora en la bolsa cnt',
+        discarded: 'Vértice de un subárbol ligero que aún no se ha sumado',
+      },
+      edges: {
+        tree: 'Arista al hijo pesado',
+        active: 'Camino de llamadas',
+      },
+    },
+    examples: sackExamples,
   },
 ];
 
