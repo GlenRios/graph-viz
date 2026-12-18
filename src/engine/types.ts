@@ -45,6 +45,8 @@ export interface Graph {
   /** Solo DSU: número de elementos (0..n-1) y operaciones que se aplican en orden. */
   dsuSize?: number;
   dsuOps?: DsuOp[];
+  /** Solo DSU on tree: el color de cada vértice; el árbol se enraíza en el `start` del algoritmo. */
+  colors?: number[];
 }
 
 /** Una operación sobre un trie. */
