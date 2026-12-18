@@ -47,6 +47,24 @@ export interface Graph {
   dsuOps?: DsuOp[];
   /** Solo DSU on tree: el color de cada vértice; el árbol se enraíza en el `start` del algoritmo. */
   colors?: number[];
+  /** Solo centroides (vértice marcado más cercano): las operaciones, sobre el árbol enraizado en `start` y sin vértices marcados al inicio. */
+  nearOps?: NearOp[];
+  /** Solo HLD: el valor de cada vértice y las operaciones sobre caminos, sobre el árbol enraizado en `start`. */
+  values?: number[];
+  pathOps?: PathOp[];
+}
+
+/** Marcar el vértice `v` o preguntar por la distancia del vértice `v` al marcado más cercano. */
+export interface NearOp {
+  kind: 'mark' | 'query';
+  v: number;
+}
+
+/** Cambiar el valor del vértice `a` por `b` (`update`) o consultar el máximo del camino entre `a` y `b` (`query`). */
+export interface PathOp {
+  kind: 'update' | 'query';
+  a: number;
+  b: number;
 }
 
 /** Una operación sobre un trie. */
