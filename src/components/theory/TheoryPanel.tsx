@@ -23,7 +23,7 @@ function Paragraphs({ body }: { body: string[] }) {
   );
 }
 
-function Item({ item }: { item: TheoryItem }) {
+export function Item({ item }: { item: TheoryItem }) {
   if (item.kind === 'proof') {
     return (
       <details className="theory-item theory-proof">

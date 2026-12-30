@@ -312,3 +312,73 @@
   margin: 0;
   line-height: 1.55;
 }
+
+/* ===== Problemas resueltos ===== */
+.problems-link {
+  font-weight: 600;
+}
+
+.problem {
+  margin-top: 1rem;
+}
+
+.problem > h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+.problem-block {
+  margin-bottom: 1.25rem;
+}
+
+.problem-block > h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.problem-block p {
+  line-height: 1.55;
+  margin: 0 0 0.6rem;
+}
+
+.problem-block ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  line-height: 1.55;
+}
+
+.problem-io {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0 1.5rem;
+}
+
+.problem-sample {
+  margin-bottom: 1rem;
+}
+
+.problem-sample-io {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.problem-sample-io p {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+}
+
+.problem-sample-io pre {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  overflow-x: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.9rem;
+}

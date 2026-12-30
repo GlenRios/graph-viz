@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { motivations } from '../../algorithms/motivation';
+import { problems } from '../../problems';
 import { findAlgorithm } from '../../algorithms/registry';
 import type { AlgorithmDef, Example } from '../../algorithms/registry';
 import { runAlgorithm } from '../../engine/runner';
@@ -52,6 +53,13 @@ function AlgorithmView({ def }: { def: AlgorithmDef }) {
         <p className="muted">
           Complejidad: <code>{def.complexity}</code>
         </p>
+        {problems[def.slug] && (
+          <p>
+            <Link to={`/${def.category}/${def.slug}/problemas`} className="problems-link">
+              Problemas resueltos con este algoritmo →
+            </Link>
+          </p>
+        )}
       </header>
 
       {motivation && (
