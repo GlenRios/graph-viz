@@ -125,6 +125,9 @@ function ProblemView({ problem }: { problem: Problem }) {
       {problem.links && problem.links.length > 0 && (
         <div className="problem-block">
           <h3>Para practicar</h3>
+          <p className="muted">
+            Problemas de Codeforces que se resuelven con este algoritmo o con una variante suya; no son los enunciados de arriba.
+          </p>
           <ul>
             {problem.links.map((l) => (
               <li key={l.url}>

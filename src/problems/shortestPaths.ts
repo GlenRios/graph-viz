@@ -74,6 +74,10 @@ export const shortestPathProblems: Record<string, Problem[]> = {
           ],
         },
       ],
+      links: [
+        { label: '20C · Dijkstra?', url: 'https://codeforces.com/problemset/problem/20/C' },
+        { label: '464E · The Classic Problem', url: 'https://codeforces.com/problemset/problem/464/E' },
+      ],
     },
   ],
   'bellman-ford': [
@@ -185,6 +189,9 @@ export const shortestPathProblems: Record<string, Problem[]> = {
           ],
         },
       ],
+      links: [
+        { label: '1450E · Capitalism', url: 'https://codeforces.com/problemset/problem/1450/E' },
+      ],
     },
   ],
   'floyd-warshall': [
@@ -266,6 +273,12 @@ export const shortestPathProblems: Record<string, Problem[]> = {
             t`Una alternativa es ejecutar Dijkstra desde cada ciudad, con coste $O(n\,m\log n)$; como el grafo puede ser denso ($m\approx n^2$) no mejora a Floyd–Warshall en el peor caso, que además es más corto de escribir.`,
           ],
         },
+      ],
+      links: [
+        { label: '295B · Greg and Graph', url: 'https://codeforces.com/problemset/problem/295/B' },
+        { label: '25C · Roads in Berland', url: 'https://codeforces.com/problemset/problem/25/C' },
+        { label: '33B · String Problem', url: 'https://codeforces.com/problemset/problem/33/B' },
+        { label: '21D · Traveling Graph', url: 'https://codeforces.com/problemset/problem/21/D' },
       ],
     },
   ],

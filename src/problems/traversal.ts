@@ -82,6 +82,11 @@ export const traversalProblems: Record<string, Problem[]> = {
           ],
         },
       ],
+      links: [
+        { label: '59E · Shortest Path', url: 'https://codeforces.com/problemset/problem/59/E' },
+        { label: '796D · Police Stations', url: 'https://codeforces.com/problemset/problem/796/D' },
+        { label: '769C · Cycle in Maze', url: 'https://codeforces.com/problemset/problem/769/C' },
+      ],
     },
   ],
   dfs: [
@@ -164,6 +169,10 @@ export const traversalProblems: Record<string, Problem[]> = {
             t`El barrido visita cada celda una vez. Cada celda de tierra se apila y extrae exactamente una vez y examina cuatro vecinos, de modo que el trabajo total es $O(nm)$. En el peor caso (todo tierra) la pila puede llegar a contener $\Theta(nm)$ celdas, por eso la memoria extra es lineal en el tamaño del mapa.`,
           ],
         },
+      ],
+      links: [
+        { label: '598D · Igor In the Museum', url: 'https://codeforces.com/problemset/problem/598/D' },
+        { label: '744A · Hongcow Builds a Nation', url: 'https://codeforces.com/problemset/problem/744/A' },
       ],
     },
   ],

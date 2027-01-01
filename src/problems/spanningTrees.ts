@@ -85,6 +85,11 @@ export const spanningTreeProblems: Record<string, Problem[]> = {
           ],
         },
       ],
+      links: [
+        { label: '160D · Edges in MST', url: 'https://codeforces.com/problemset/problem/160/D' },
+        { label: '17B · Hierarchy', url: 'https://codeforces.com/problemset/problem/17/B' },
+        { label: '1513D · GCD and MST', url: 'https://codeforces.com/problemset/problem/1513/D' },
+      ],
     },
   ],
   prim: [
@@ -152,6 +157,10 @@ export const spanningTreeProblems: Record<string, Problem[]> = {
             t`La cota $\Theta(n^2)$ es óptima para esta entrada si hay que mirar todos los pares, aunque para distancias en el plano existen algoritmos más rápidos que aprovechan la geometría.`,
           ],
         },
+      ],
+      links: [
+        { label: '1245D · Shichikuji and Power Grid', url: 'https://codeforces.com/problemset/problem/1245/D' },
+        { label: '472D · Design Tutorial: Inverse the Problem', url: 'https://codeforces.com/problemset/problem/472/D' },
       ],
     },
   ],
